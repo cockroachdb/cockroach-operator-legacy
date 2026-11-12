@@ -19,7 +19,7 @@ kind: CrdbCluster
 metadata:
   name: crdb-tls-example
 spec:
-  cockroachDBVersion: v26.3.4
+  cockroachDBVersion: v26.4.0
   dataStore:
     pvc:
       spec:
