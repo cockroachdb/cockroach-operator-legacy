@@ -33,6 +33,7 @@ go_test(
     name = "go_default_test",
     srcs = [
         "cockroach_statefulset_test.go",
+        "drainer_test.go",
         "persistent_volume_pruner_test.go",
     ],
     embed = [":go_default_library"],

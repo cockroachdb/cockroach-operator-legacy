@@ -47,11 +47,20 @@ type Drainer interface {
 	Decommission(ctx context.Context, replica uint, gRPCPort int32) error
 }
 
+// podExecutor runs a command in a pod of the StatefulSet. *CockroachExecutor
+// implements it.
+type podExecutor interface {
+	Exec(ctx context.Context, podIdx uint, cmd []string) (string, string, error)
+}
+
 // CockroachNodeDrainer does decommissioning of nodes in the CockroachDB cluster
 type CockroachNodeDrainer struct {
 	Secure   bool
 	Logger   logr.Logger
 	Executor *CockroachExecutor
+	// execOverride, when set, runs commands instead of Executor. It lets
+	// tests record the commands without a Kubernetes API server.
+	execOverride podExecutor
 	// RangeRelocationTimeout is the maximum amount of time to wait
 	// for a range to move. If no ranges have moved from the draining
 	// node in the given durration Decommission will fail with
@@ -76,7 +85,7 @@ func NewCockroachNodeDrainer(logger logr.Logger, namespace, ssname string, confi
 
 // Decommission commands the node to start training process and watches for it to complete or fail after timeout
 func (d *CockroachNodeDrainer) Decommission(ctx context.Context, replica uint, gRPCPort int32) error {
-	lastNodeID, err := d.findNodeID(ctx, replica, d.Executor.StatefulSet)
+	lastNodeID, err := d.findNodeID(ctx, replica, d.Executor.StatefulSet, gRPCPort)
 	if err != nil {
 		return err
 	}
@@ -87,7 +96,7 @@ func (d *CockroachNodeDrainer) Decommission(ctx context.Context, replica uint, g
 		return err
 	}
 
-	check := d.makeDrainStatusChecker(lastNodeID)
+	check := d.makeDrainStatusChecker(lastNodeID, gRPCPort)
 
 	lastCheckTime := time.Now()
 	lastCheckReplicas, err := check(ctx)
@@ -141,10 +150,10 @@ func (d *CockroachNodeDrainer) Decommission(ctx context.Context, replica uint, g
 	return backoff.Retry(f, b)
 }
 
-func (d *CockroachNodeDrainer) makeDrainStatusChecker(id uint) func(ctx context.Context) (uint64, error) {
+func (d *CockroachNodeDrainer) makeDrainStatusChecker(id uint, gRPCPort int32) func(ctx context.Context) (uint64, error) {
 	cmd := []string{
 		"./cockroach", "node", "status", fmt.Sprintf("%d", id),
-		"--decommission", "--format=csv",
+		"--decommission", "--format=csv", fmt.Sprintf("--port=%d", gRPCPort),
 	}
 
 	if d.Secure {
@@ -154,7 +163,7 @@ func (d *CockroachNodeDrainer) makeDrainStatusChecker(id uint) func(ctx context.
 	}
 
 	return func(ctx context.Context) (uint64, error) {
-		stdout, _, err := d.Executor.Exec(ctx, 0, cmd)
+		stdout, _, err := d.exec(ctx, cmd)
 		if err != nil {
 			return 0, err
 		}
@@ -204,7 +213,7 @@ func (d *CockroachNodeDrainer) executeDrainCmd(ctx context.Context, id uint, gRP
 		cmd = append(cmd, "--insecure")
 	}
 
-	if _, _, err := d.Executor.Exec(ctx, 0, cmd); err != nil {
+	if _, _, err := d.exec(ctx, cmd); err != nil {
 		return errors.Wrapf(err, "failed to start draining node %d", id)
 	}
 
@@ -223,15 +232,15 @@ func (d *CockroachNodeDrainer) markNodeAsDecommissioned(ctx context.Context, id 
 		cmd = append(cmd, "--insecure")
 	}
 
-	if _, _, err := d.Executor.Exec(ctx, 0, cmd); err != nil {
+	if _, _, err := d.exec(ctx, cmd); err != nil {
 		return errors.Wrapf(err, "failed to mark node as decommissioned: node: %d", id)
 	}
 
 	return nil
 }
 
-func (d *CockroachNodeDrainer) findNodeID(ctx context.Context, replica uint, stsName string) (uint, error) {
-	cmd := []string{"./cockroach", "node", "status", "--format=csv"}
+func (d *CockroachNodeDrainer) findNodeID(ctx context.Context, replica uint, stsName string, gRPCPort int32) (uint, error) {
+	cmd := []string{"./cockroach", "node", "status", "--format=csv", fmt.Sprintf("--port=%d", gRPCPort)}
 
 	if d.Secure {
 		cmd = append(cmd, "--certs-dir=cockroach-certs")
@@ -239,7 +248,7 @@ func (d *CockroachNodeDrainer) findNodeID(ctx context.Context, replica uint, sts
 		cmd = append(cmd, "--insecure")
 	}
 
-	stdout, _, err := d.Executor.Exec(ctx, 0, cmd)
+	stdout, _, err := d.exec(ctx, cmd)
 	if err != nil {
 		return 0, err
 	}
@@ -268,4 +277,12 @@ func (d *CockroachNodeDrainer) findNodeID(ctx context.Context, replica uint, sts
 	}
 
 	return 0, fmt.Errorf("could not find the id of replica %d", replica)
+}
+
+// exec runs cmd in the first pod of the StatefulSet.
+func (d *CockroachNodeDrainer) exec(ctx context.Context, cmd []string) (string, string, error) {
+	if d.execOverride != nil {
+		return d.execOverride.Exec(ctx, 0, cmd)
+	}
+	return d.Executor.Exec(ctx, 0, cmd)
 }
