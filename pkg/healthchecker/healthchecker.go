@@ -119,8 +119,7 @@ func (hc *HealthCheckerImpl) waitUntilUnderReplicatedMetricIsZero(ctx context.Co
 // ranges_underreplicated{store="1"} 0
 func (hc *HealthCheckerImpl) checkUnderReplicatedMetric(ctx context.Context, l logr.Logger, logSuffix, podname, stsname, stsnamespace string, partition int32) error {
 	l.V(int(zapcore.DebugLevel)).Info("checkUnderReplicatedMetric", "label", logSuffix, "podname", podname, "partition", partition)
-	port := strconv.FormatInt(int64(*hc.cluster.Spec().HTTPPort), 10)
-	url := fmt.Sprintf("https://%s.%s.%s:%s/_status/vars", podname, stsname, stsnamespace, port)
+	url := hc.statusVarsURL(podname, stsname, stsnamespace)
 
 	runningInsideK8s := inK8s("/var/run/secrets/kubernetes.io/serviceaccount/token")
 
@@ -180,6 +179,18 @@ func (hc *HealthCheckerImpl) checkUnderReplicatedMetric(ctx context.Context, l l
 	metric, err := extractMetric(l, line, underreplicatedmetric, partition)
 	l.V(int(zapcore.DebugLevel)).Info("after get ranges_underreplicated metric", "node", podname, "line", line, "metric", metric)
 	return err
+}
+
+// statusVarsURL returns the address of the _status/vars endpoint on a pod.
+// CockroachDB serves its HTTP endpoints over plain HTTP when TLS is disabled,
+// so the scheme has to follow spec.tlsEnabled, the same way the pod probes do.
+func (hc *HealthCheckerImpl) statusVarsURL(podname, stsname, stsnamespace string) string {
+	scheme := "http"
+	if hc.cluster.Spec().TLSEnabled {
+		scheme = "https"
+	}
+	port := strconv.FormatInt(int64(*hc.cluster.Spec().HTTPPort), 10)
+	return fmt.Sprintf("%s://%s.%s.%s:%s/_status/vars", scheme, podname, stsname, stsnamespace, port)
 }
 
 // findLine finds the line with the phrase "ranges_underreplicated{" in it
