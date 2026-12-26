@@ -118,17 +118,44 @@ func WaitForSecret(name, namespace string) Step {
 	})
 }
 
-// WaitForStatefulSetRollout waits until the specified deployment is available. It will timeout after 2m.
+// WaitForStatefulSetRollout waits until the specified statefulset is ready. The rollout will timeout after 10m.
 func WaitForStatefulSetRollout(name string) Step {
 	return StepFn(func(fn ExecFn) error {
+		fmt.Println("Waiting for statefulset to be created")
+		if err := retry(20, 10*time.Second, func() error {
+			return fn("kubectl", []string{"get", "sts/" + name}, os.Environ())
+		}); err != nil {
+			return err
+		}
+
 		fmt.Println("Waiting for statefulset to be ready")
-		return retry(20, 10*time.Second, func() error {
-			return fn(
-				"kubectl",
-				[]string{"rollout", "status", "-w", "sts/" + name},
-				os.Environ(),
-			)
-		})
+		return fn(
+			"kubectl",
+			[]string{"rollout", "status", "-w", "sts/" + name, "--timeout", "10m"},
+			os.Environ(),
+		)
+	})
+}
+
+// DumpDiagnostics prints the state of the specified k3d cluster. Errors are ignored.
+func DumpDiagnostics(cluster, statefulSet, operatorDeployment, operatorNamespace string) Step {
+	return StepFn(func(fn ExecFn) error {
+		for _, args := range [][]string{
+			{"get", "nodes,pods,sts,pvc,jobs", "--all-namespaces", "-o", "wide"},
+			{"describe", "pods"},
+			{"get", "events", "--sort-by=.lastTimestamp"},
+			{"logs", "sts/" + statefulSet, "--tail=100"},
+			{"logs", "sts/" + statefulSet, "--previous", "--tail=100"},
+			{"logs", "deploy/" + operatorDeployment, "-n", operatorNamespace, "--tail=200"},
+		} {
+			// If k3d didn't create the cluster, kubectl still points at the user's own cluster.
+			args = append([]string{"--context", "k3d-" + cluster}, args...)
+			fmt.Println("--- kubectl " + strings.Join(args, " "))
+			if err := fn("kubectl", args, os.Environ()); err != nil {
+				fmt.Printf("(ignored: %s)\n", err)
+			}
+		}
+		return nil
 	})
 }
 

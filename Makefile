@@ -43,7 +43,7 @@ EXTRA_KUBETEST2_PARAMS?=
 OPENSHIFT_KUBECONFIG?=$(HOME)/openshift-$(CLUSTER_NAME)/auth/kubeconfig
 
 # Default for local runs and jobs without a version matrix; CI can override it.
-K3D_IMAGE?=rancher/k3s:v1.23.3-k3s1
+K3D_IMAGE?=rancher/k3s:v1.36.7-k3s1
 
 #
 # Unit Testing Targets
@@ -69,7 +69,7 @@ test/verify:
 test/lint:
 	bazel run //hack:verify-gofmt
 
-# NODE_VERSION refers the to patch version of Kubernetes (e.g. 1.22.6)
+# NODE_VERSION refers the to patch version of Kubernetes (e.g. 1.36.7)
 .PHONY: test/smoketest
 test/smoketest:
 	@bazel run //hack/smoketest -- -dir $(PWD) -version $(NODE_VERSION) -cluster $(CLUSTER_NAME)

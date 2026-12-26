@@ -19,7 +19,7 @@ PATH="bazel-bin/hack/bin:${PATH}"
 
 APP_VERSION="${APP_VERSION:-v$(cat version.txt)}"
 CLUSTER_NAME="dev"
-NODE_IMAGE="rancher/k3s:v1.23.3-k3s1"
+NODE_IMAGE="rancher/k3s:v1.36.7-k3s1"
 REGISTRY_NAME="registry.localhost"
 REGISTRY_PORT=5002
 DEV_REGISTRY="${REGISTRY_NAME}:${REGISTRY_PORT}"

@@ -27,8 +27,8 @@ on:
 jobs:
   e2e-kind-upgradessha256:
     runs-on: [self-hosted, ubuntu_2404]
-    strategy:
-      fail-fast: false
+    env:
+      NODE_VERSION: "1.36.7"
     steps:
       - uses: actions/checkout@v3
       - name: Mount bazel cache
@@ -37,5 +37,12 @@ jobs:
           path: "~/.cache/bazel"
           key: bazel
 
+      - name: Set up matching kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v${{ env.NODE_VERSION }}
+
       - name: End-to-end (k3d)
+        env:
+          K3D_IMAGE: rancher/k3s:v${{ env.NODE_VERSION }}-k3s1
         run: make test/e2e/k3d-upgradessha256

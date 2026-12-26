@@ -33,8 +33,9 @@ jobs:
       fail-fast: false
       matrix:
         # Smoke targets, not an OpenShift certification/support declaration.
-        # Retain the old targets and cover the Kubernetes minors in OCP 4.19-4.22.
-        NODE_VERSION: [1.19.16, 1.20.15, 1.21.9, 1.22.6, 1.23.3, 1.32.13, 1.33.9, 1.34.12, 1.35.9]
+        # 1.25 is the oldest supported minor (OCP 4.12). 1.31-1.36 cover OCP 4.18-5.0,
+        # and 1.37 is the version OCP 5.1 will use.
+        NODE_VERSION: [1.25.15, 1.31.12, 1.32.13, 1.33.9, 1.34.12, 1.35.9, 1.36.7, 1.37.4]
     steps:
       - uses: actions/checkout@v4
       - name: Mount bazel cache

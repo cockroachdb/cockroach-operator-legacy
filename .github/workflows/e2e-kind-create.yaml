@@ -28,7 +28,7 @@ jobs:
   e2e-kind-create:
     runs-on: [self-hosted, ubuntu_2404]
     env:
-      NODE_VERSION: "1.35.9"
+      NODE_VERSION: "1.36.7"
     steps:
       - uses: actions/checkout@v4
       - name: Mount bazel cache

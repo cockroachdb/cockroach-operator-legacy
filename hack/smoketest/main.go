@@ -47,7 +47,7 @@ var (
 func main() {
 	flag.StringVar(&clusterName, "cluster", "smoketest", "the name of the cluster")
 	flag.StringVar(&dir, "dir", ".", "the directory run in")
-	flag.StringVar(&version, "version", "1.22.1", "the (patch) version of kubernetes")
+	flag.StringVar(&version, "version", "1.36.7", "the (patch) version of kubernetes")
 	flag.Parse()
 
 	// We prefer the caller's tools so CI uses its matching kubectl,
@@ -84,6 +84,7 @@ func main() {
 
 	for _, step := range steps {
 		if err := step.Apply(process.ExecJUnit); err != nil {
+			_ = DumpDiagnostics(clusterName, "cockroachdb", "cockroach-operator-manager", "cockroach-operator-system").Apply(process.ExecJUnit)
 			bail(err)
 		}
 	}
