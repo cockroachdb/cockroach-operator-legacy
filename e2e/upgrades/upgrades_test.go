@@ -149,8 +149,8 @@ func TestUpgradesMajorVersion24_1to24_2(t *testing.T) {
 	steps.Run(t)
 }
 
-// TestUpgradesMajorVersion22_1To22_2 is another major version upgrade
-func TestUpgradesMajorVersion22_1To22_2(t *testing.T) {
+// TestUpgradesMajorVersion25_4To26_2 upgrades between regular releases, skipping an innovation release
+func TestUpgradesMajorVersion25_4To26_2(t *testing.T) {
 
 	if testing.Short() {
 		t.Skip("skipping test in short mode.")
@@ -166,7 +166,7 @@ func TestUpgradesMajorVersion22_1To22_2(t *testing.T) {
 	sb.StartManager(t, controller.InitClusterReconcilerWithLogger(testLog))
 
 	builder := testutil.NewBuilder("crdb").WithNodeCount(3).WithTLS().
-		WithImage("cockroachdb/cockroach:v22.1.16").
+		WithImage("cockroachdb/cockroach:v25.4.20").
 		WithPVDataStore("1Gi").WithResources(resRequirements)
 
 	steps := testutil.Steps{
@@ -184,7 +184,7 @@ func TestUpgradesMajorVersion22_1To22_2(t *testing.T) {
 				require.NoError(t, sb.Get(current))
 
 				updated := current.DeepCopy()
-				updated.Spec.Image.Name = "cockroachdb/cockroach:v22.2.19"
+				updated.Spec.Image.Name = "cockroachdb/cockroach:v26.2.11"
 				require.NoError(t, sb.Patch(updated, client.MergeFrom(current)))
 				// Allow the full cluster-ready timeout for the rolling major-version upgrade.
 				testutil.RequireClusterToBeReadyEventuallyTimeout(t, sb, builder, e2e.CreateClusterTimeout)
@@ -423,7 +423,7 @@ func TestUpgradeWithInvalidImage(t *testing.T) {
 // Upgrade should fail in this case as well
 func TestUpgradeWithMajorVersionExcludingMajorFeature(t *testing.T) {
 	// We are testing a major version Upgrade with skipping feature
-	// Upgrade is going to fail due to non-support of skipping major versions.
+	// Going from v25.2.28 to v26.2.11 must fail because it skips v25.4, a regular release.
 
 	if testing.Short() {
 		t.Skip("skipping test in short mode.")
@@ -451,12 +451,12 @@ func TestUpgradeWithMajorVersionExcludingMajorFeature(t *testing.T) {
 			},
 		},
 		{
-			Name: "upgrades the cluster to the next minor version",
+			Name: "refuses to skip a regular release",
 			Test: func(t *testing.T) {
 				current := builder.Cr()
 				require.NoError(t, sb.Get(current))
 
-				current.Spec.Image.Name = e2e.MajorVersion
+				current.Spec.Image.Name = e2e.SkipFeatureTarget
 				require.NoError(t, sb.Update(current))
 
 				testutil.RequireClusterInFailedState(t, sb, builder)

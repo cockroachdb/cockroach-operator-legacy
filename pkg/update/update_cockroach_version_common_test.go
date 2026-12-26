@@ -122,6 +122,18 @@ func TestIsMajorUpgradeAllowed(t *testing.T) {
 			semver.MustParse("24.1"),
 			false,
 		},
+		{
+			"is last release before 2024 to first release of 2024",
+			semver.MustParse("24.1"),
+			semver.MustParse("23.2"),
+			true,
+		},
+		{
+			"is last release before 2024 skipping a regular release",
+			semver.MustParse("24.3"),
+			semver.MustParse("23.2"),
+			false,
+		},
 	}
 
 	for _, test := range tests {
@@ -179,6 +191,12 @@ func TestIsMajorRollbackAllowed(t *testing.T) {
 			semver.MustParse("24.1"),
 			semver.MustParse("25.1"),
 			false,
+		},
+		{
+			"is first release of 2024 to last release before 2024",
+			semver.MustParse("23.2"),
+			semver.MustParse("24.1"),
+			true,
 		},
 	}
 

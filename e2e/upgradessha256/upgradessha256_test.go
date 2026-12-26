@@ -17,7 +17,6 @@ limitations under the License.
 package upgradessha256
 
 import (
-	"os"
 	"testing"
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -36,7 +35,7 @@ func TestUpgradesMinorVersion(t *testing.T) {
 
 	// We are testing a Minor Version Upgrade with
 	// partition update
-	// Going from v20.2.8 to v20.2.9
+	// Going from v26.2.10 to v26.2.11
 
 	if testing.Short() {
 		t.Skip("skipping test in short mode.")
@@ -50,12 +49,12 @@ func TestUpgradesMinorVersion(t *testing.T) {
 
 	sb := testenv.NewDiffingSandbox(t, env)
 	sb.StartManager(t, controller.InitClusterReconcilerWithLogger(testLog))
-	//set related image env var in sha256 format
-	os.Setenv("RELATED_IMAGE_COCKROACH_v20_2_8", "cockroachdb/cockroach@sha256:162d653fe76cc6f7a9800ce1de40f03fd80467ee937f782630bd404c92e2a277")
-	os.Setenv("RELATED_IMAGE_COCKROACH_v20_2_9", "cockroachdb/cockroach@sha256:d32411676b1c6583257a40818a6038ca7f906fe883b2ad1b1eea3986dd33526c")
+	// Related images must be in sha256 format.
+	t.Setenv("RELATED_IMAGE_COCKROACH_v26_2_10", "cockroachdb/cockroach@sha256:40dea5b4b6e055e648889f4d29887041de026e2573c308ab7d304c103c959c85")
+	t.Setenv("RELATED_IMAGE_COCKROACH_v26_2_11", "cockroachdb/cockroach@sha256:811e5001de2f003ca4539b03853d98e1fd79f70bf929393b17a645673f8d5f47")
 
 	builder := testutil.NewBuilder("crdb").WithNodeCount(3).WithTLS().
-		WithCockroachDBVersion("v20.2.8").
+		WithCockroachDBVersion("v26.2.10").
 		WithPVDataStore("1Gi")
 
 	steps := testutil.Steps{
@@ -73,7 +72,7 @@ func TestUpgradesMinorVersion(t *testing.T) {
 				require.NoError(t, sb.Get(current))
 
 				updated := current.DeepCopy()
-				updated.Spec.CockroachDBVersion = "v20.2.9"
+				updated.Spec.CockroachDBVersion = "v26.2.11"
 				require.NoError(t, sb.Patch(updated, client.MergeFrom(current)))
 
 				testutil.RequireClusterToBeReadyEventuallyTimeout(t, sb, builder, e2e.CreateClusterTimeout)
@@ -84,17 +83,14 @@ func TestUpgradesMinorVersion(t *testing.T) {
 	}
 
 	steps.Run(t)
-	//clean
-	os.Unsetenv("RELATED_IMAGE_COCKROACH_v20_2_8")
-	os.Unsetenv("RELATED_IMAGE_COCKROACH_v20_2_9")
 }
 
-// TestUpgradesMajorVersion20to21 tests major Version Upgrade
-func TestUpgradesMajorVersion20to21(t *testing.T) {
+// TestUpgradesMajorVersion25_2To25_4 upgrades between regular releases, skipping an innovation release
+func TestUpgradesMajorVersion25_2To25_4(t *testing.T) {
 
 	// We are testing a Major Version Upgrade with
 	// partition update
-	// Going from v20.2.10 to v21.1.0 using related images in sha256 image format
+	// Going from v25.2.28 to v25.4.20 using related images in sha256 image format
 	// and cockroachDBVersion field.
 
 	if testing.Short() {
@@ -109,11 +105,11 @@ func TestUpgradesMajorVersion20to21(t *testing.T) {
 
 	sb := testenv.NewDiffingSandbox(t, env)
 	sb.StartManager(t, controller.InitClusterReconcilerWithLogger(testLog))
-	//related images must be in sha256 format
-	os.Setenv("RELATED_IMAGE_COCKROACH_v21_1_1", "cockroachdb/cockroach@sha256:7c84559a33db90b52f8179c904818525e45852b683bd6272f61dcf54c103f5b1")
-	os.Setenv("RELATED_IMAGE_COCKROACH_v20_2_10", "cockroachdb/cockroach@sha256:a1ef571ff3b47b395084d2f29abbc7706be36a826a618a794697d90a03615ada")
+	// Related images must be in sha256 format.
+	t.Setenv("RELATED_IMAGE_COCKROACH_v25_2_28", "cockroachdb/cockroach@sha256:a2b8b7dd98c04bde5e964b963fa8f1faea01f253e061a68300d389689e0d6ad0")
+	t.Setenv("RELATED_IMAGE_COCKROACH_v25_4_20", "cockroachdb/cockroach@sha256:d2504ac78282b77fc739055a5a614b4f47c1f6caa9bf57305a6d00f862084047")
 	builder := testutil.NewBuilder("crdb").WithNodeCount(3).WithTLS().
-		WithCockroachDBVersion("v20.2.10").
+		WithCockroachDBVersion("v25.2.28").
 		WithPVDataStore("1Gi")
 
 	steps := testutil.Steps{
@@ -125,13 +121,13 @@ func TestUpgradesMajorVersion20to21(t *testing.T) {
 			},
 		},
 		{
-			Name: "upgrades the cluster to the next patch version using related image in sha256 format",
+			Name: "upgrades the cluster to the next major version using related image in sha256 format",
 			Test: func(t *testing.T) {
 				current := builder.Cr()
 				require.NoError(t, sb.Get(current))
 
 				updated := current.DeepCopy()
-				updated.Spec.CockroachDBVersion = "v21.1.1"
+				updated.Spec.CockroachDBVersion = "v25.4.20"
 				require.NoError(t, sb.Patch(updated, client.MergeFrom(current)))
 
 				testutil.RequireClusterToBeReadyEventuallyTimeout(t, sb, builder, e2e.CreateClusterTimeout)
@@ -142,13 +138,10 @@ func TestUpgradesMajorVersion20to21(t *testing.T) {
 	}
 
 	steps.Run(t)
-	//clean
-	os.Unsetenv("RELATED_IMAGE_COCKROACH_v21_1_1")
-	os.Unsetenv("RELATED_IMAGE_COCKROACH_v20_2_10")
 }
 
-// TestUpgradesMajorVersion20_1To20_2 is another major version upgrade
-func TestUpgradesMajorVersion20_1To20_2(t *testing.T) {
+// TestUpgradesMajorVersion26_3To26_4 is another major version upgrade
+func TestUpgradesMajorVersion26_3To26_4(t *testing.T) {
 
 	if testing.Short() {
 		t.Skip("skipping test in short mode.")
@@ -162,12 +155,12 @@ func TestUpgradesMajorVersion20_1To20_2(t *testing.T) {
 
 	sb := testenv.NewDiffingSandbox(t, env)
 	sb.StartManager(t, controller.InitClusterReconcilerWithLogger(testLog))
-	//set related image env var in sha256 format
-	os.Setenv("RELATED_IMAGE_COCKROACH_v20_2_10", "cockroachdb/cockroach@sha256:a1ef571ff3b47b395084d2f29abbc7706be36a826a618a794697d90a03615ada")
-	os.Setenv("RELATED_IMAGE_COCKROACH_v20_1_16", "cockroachdb/cockroach@sha256:73edc4b4b473d0461de39092a8e4b1939b5c4edc557d0a5666de07a7290d70d8")
+	// Related images must be in sha256 format.
+	t.Setenv("RELATED_IMAGE_COCKROACH_v26_3_5", "cockroachdb/cockroach@sha256:9f9172a9c03771263bd8af89dbb76d490d5cd6d8c6029a23de5b3456f01cb9ff")
+	t.Setenv("RELATED_IMAGE_COCKROACH_v26_4_0", "cockroachdb/cockroach@sha256:45c5caf2720d640cb36c0b7d42b7ca3cb435af85e3903c12e3d35659a2a04c67")
 
 	builder := testutil.NewBuilder("crdb").WithNodeCount(3).WithTLS().
-		WithCockroachDBVersion("v20.1.16").
+		WithCockroachDBVersion("v26.3.5").
 		WithPVDataStore("1Gi")
 
 	steps := testutil.Steps{
@@ -186,7 +179,7 @@ func TestUpgradesMajorVersion20_1To20_2(t *testing.T) {
 				require.NoError(t, sb.Get(current))
 
 				updated := current.DeepCopy()
-				updated.Spec.CockroachDBVersion = "v20.2.10"
+				updated.Spec.CockroachDBVersion = "v26.4.0"
 				require.NoError(t, sb.Patch(updated, client.MergeFrom(current)))
 
 				testutil.RequireClusterToBeReadyEventuallyTimeout(t, sb, builder, e2e.CreateClusterTimeout)
@@ -197,8 +190,4 @@ func TestUpgradesMajorVersion20_1To20_2(t *testing.T) {
 	}
 
 	steps.Run(t)
-	//clean env var
-	os.Unsetenv("RELATED_IMAGE_COCKROACH_v20_2_10")
-	os.Unsetenv("RELATED_IMAGE_COCKROACH_v20_1_16")
-
 }
