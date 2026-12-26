@@ -50,8 +50,8 @@ main() {
   mkdir -p "${deploy_path}"
 
   # ensure operator image is pinned to a SHA (OpenShift requirement)
-  docker pull "${rh_operator_image}"
-  rh_operator_image="$(docker inspect --format='{{index .RepoDigests 0}}' "${rh_operator_image}")"
+  rh_operator_image="$(pin_image "${rh_operator_image}")"
+  echo "Pinned operator image: ${rh_operator_image}"
 
   generate_manifests
   for pkg in cockroachdb-certified cockroachdb-certified-rhmp; do
@@ -59,6 +59,26 @@ main() {
   done
 
   patch_marketplace_csv "${deploy_path}" cockroachdb-certified-rhmp
+}
+
+# pin_image prints the image as <repository>@<digest>. It asks the registry because the
+# digests from `docker inspect` can be missing or belong to another registry.
+pin_image() {
+  local image="${1}"
+  local repo="${image%%@*}"
+  local digest
+
+  # Drop the tag, but not a registry port such as localhost:5000/repo.
+  if [[ "${repo##*/}" == *:* ]]; then
+    repo="${repo%:*}"
+  fi
+
+  if ! digest="$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${image}")"; then
+    echo "Could not read the digest of ${image}. Check that it's published and that you're logged in to its registry." >&2
+    return 1
+  fi
+
+  echo "${repo}@${digest}"
 }
 
 generate_manifests() {
@@ -141,4 +161,7 @@ patch_marketplace_csv() {
   mv "${csv}.new" "${csv}"
 }
 
-main "$@"
+# Let bundle_test.sh source this file without generating a bundle.
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  main "$@"
+fi

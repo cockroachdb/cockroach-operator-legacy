@@ -240,9 +240,17 @@ image, submit the bundles in follow-up PRs to the Red Hat repositories.
    and `build/release/teamcity-publish-openshift.sh`, respectively. In Red Hat Connect, confirm the operator
    image's certification results and publication status, and verify its published
    pullspec is available before generating bundles that reference it.
-4. Run `make release/generate-bundle`. It creates `bundle/cockroachdb-certified` and
-   `bundle/cockroachdb-certified-rhmp`, pinning the operator image to a digest. Check
-   package, version, channel, related images, CRD, and OpenShift range in each bundle.
+4. Log in to the Red Hat registry and generate the bundles. This needs Docker with the
+   buildx plugin, because the script reads the operator image's digest from the registry.
+
+   ```shell
+   docker login registry.connect.redhat.com
+   make release/generate-bundle
+   ```
+
+   It creates `bundle/cockroachdb-certified` and `bundle/cockroachdb-certified-rhmp`,
+   pinning the operator image to a digest. Check package, version, channel, related
+   images, CRD, and OpenShift range in each bundle.
    Bundles can only reference CockroachDB images that are certified and published in
    Red Hat Connect, so check that `crdb-versions.yaml` has the versions you expect.
 5. Open a pull request titled `operator cockroachdb-certified (<version>)` in
