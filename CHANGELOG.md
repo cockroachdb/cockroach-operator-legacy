@@ -9,6 +9,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 * Extended the certified bundle's OpenShift catalog target through 5.0, which includes 4.23. The Marketplace bundle's target stays at 4.21, the last OpenShift release with a Marketplace catalog.
 * Added support for CockroachDB v25.2.27, v25.2.28, v25.4.20, v26.2.11, v26.3.5, and v26.4.0.
 * Corrected the documented minimum Kubernetes version from 1.18 to 1.25, the version in OpenShift 4.12. The operator already needed the `policy/v1` API, which Kubernetes 1.21 introduced, so older clusters never got a StatefulSet.
+* Updated the operator build toolchain to Go 1.26.12 to address Go standard-library vulnerabilities.
 
 # [v2.18.7](https://github.com/cockroachdb/cockroach-operator/compare/v2.18.6...v2.18.7)
 * Added an `olm.skipRange` of `>=2.0.0 <2.18.7` to the OpenShift bundle CSVs so OLM offers this version to any installed 2.x operator. Red Hat's catalogs keep only the newest bundle and earlier bundles declared no upgrade path, so existing installs (such as 2.18.2 and 2.18.3) were never offered an update.
