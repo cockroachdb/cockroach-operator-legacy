@@ -2,3 +2,5 @@ build --workspace_status_command hack/build/print-workspace-status.sh
 # The operator is pure Go; avoid depending on the host C toolchain for local Bazel builds.
 build --@io_bazel_rules_go//go/config:pure
 test --test_output=all --test_timeout=-1,-1,-1,2400
+# Don't zip the files saved by failed e2e tests; upload-artifact already does.
+test --nozip_undeclared_test_outputs

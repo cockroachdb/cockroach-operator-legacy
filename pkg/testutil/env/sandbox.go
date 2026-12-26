@@ -72,6 +72,11 @@ func NewSandbox(t *testing.T, env *ActiveEnv) Sandbox {
 	require.NoError(t, createNamespace(s))
 	t.Cleanup(s.Cleanup)
 
+	// Most tests defer Stop, which runs before t.Cleanup, but some only call it when they pass.
+	capture := captureOnFailure(t, env.Clientset, env.Interface)
+	env.env.beforeStop = append(env.env.beforeStop, capture)
+	t.Cleanup(capture)
+
 	return s
 }
 

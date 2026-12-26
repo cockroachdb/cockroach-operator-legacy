@@ -47,3 +47,12 @@ jobs:
           K3D_IMAGE: rancher/k3s:v${{ env.NODE_VERSION }}-k3s1
           CLUSTER_NAME: upgrade-${{ github.run_id }}-${{ github.run_attempt }}-${{ env.NODE_VERSION }}
         run: make test/e2e/k3d-upgrades
+
+      - name: Upload failure artifacts
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-upgrades-failure-artifacts-${{ github.run_attempt }}
+          path: bazel-testlogs/e2e/upgrades/go_default_test/test.outputs/
+          if-no-files-found: ignore
+          retention-days: 14

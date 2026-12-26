@@ -46,3 +46,12 @@ jobs:
         env:
           K3D_IMAGE: rancher/k3s:v${{ env.NODE_VERSION }}-k3s1
         run: make test/e2e/k3d-upgradessha256
+
+      - name: Upload failure artifacts
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-upgradessha256-failure-artifacts-${{ github.run_attempt }}
+          path: bazel-testlogs/e2e/upgradessha256/go_default_test/test.outputs/
+          if-no-files-found: ignore
+          retention-days: 14
