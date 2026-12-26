@@ -35,6 +35,25 @@ func (d *deployer) Down() error {
 		return errors.New("flag cluster-name is not set")
 	}
 
+	if d.skipDown {
+		klog.Infof("not destroying openshift cluster '%s', it existed before this run", d.ClusterName)
+		return nil
+	}
+
+	baseDir := d.getBaseDir()
+	meta := filepath.Join(baseDir, "metadata.json")
+
+	// openshift-install writes metadata.json before it creates anything, so without it
+	// there is no cluster to destroy. Remove the directory, or the next Up fails on it.
+	if _, err := os.Stat(baseDir); err == nil && !fileExists(meta) {
+		klog.Infof("openshift cluster '%s' was never created, only cleaning up", d.ClusterName)
+		if err := os.RemoveAll(baseDir); err != nil {
+			klog.Errorf("unable to delete the base directory: %v", err)
+			return err
+		}
+		return d.deleteServiceAccount()
+	}
+
 	// If we have a service account token defined make sure it exists
 	// otherwise check that the service account token that was
 	// created during the Up() func exists.
@@ -45,8 +64,6 @@ func (d *deployer) Down() error {
 	}
 
 	// check that the openshift-intall files exist
-	baseDir := d.getBaseDir()
-	meta := filepath.Join(baseDir, "metadata.json")
 	if !fileExists(meta) {
 		return fmt.Errorf(
 			"unable to access metadata.json file: %s, do not have the directory for openshift-install to run",
@@ -64,23 +81,27 @@ func (d *deployer) Down() error {
 	os.Setenv("GOOGLE_CREDENTIALS", d.getServiceAccountToken())
 	// we want to see the output so use process.ExecJUnit
 	if err := process.ExecJUnit("openshift-install", args, os.Environ()); err != nil {
-		klog.Fatalf("unable to destroy openshift cluster: %v", err)
+		klog.Errorf("unable to destroy openshift cluster: %v", err)
 		os.Unsetenv("GOOGLE_CREDENTIALS")
 		return err
 	}
 	os.Unsetenv("GOOGLE_CREDENTIALS")
 
 	if err := os.RemoveAll(baseDir); err != nil {
-		klog.Fatalf("unable to delete the base directory: %v", err)
+		klog.Errorf("unable to delete the base directory: %v", err)
 		return err
 	}
 
-	// If we have a sa token we are not going to remove the iam user and the token
+	return d.deleteServiceAccount()
+}
+
+// deleteServiceAccount deletes the IAM user and its token, unless DoNotDeleteSA is set.
+func (d *deployer) deleteServiceAccount() error {
 	if d.DoNotDeleteSA {
 		return nil
 	}
 
-	args = []string{
+	args := []string{
 		"iam",
 		"service-accounts",
 		"delete",
@@ -90,12 +111,12 @@ func (d *deployer) Down() error {
 	}
 
 	if err := process.ExecJUnit(gcloud, args, os.Environ()); err != nil {
-		klog.Fatalf("unable to remove service account: %v", err)
+		klog.Errorf("unable to remove service account: %v", err)
 		return err
 	}
 
 	if err := os.RemoveAll(d.getServiceAccountTokenDir()); err != nil {
-		klog.Fatalf("unable to delete the service account directory: %v", err)
+		klog.Errorf("unable to delete the service account directory: %v", err)
 		return err
 	}
 

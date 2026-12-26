@@ -62,13 +62,14 @@ func (d *deployer) Up() error {
 	baseDir := d.getBaseDir()
 
 	if err := os.Mkdir(baseDir, 0755); err != nil {
-		klog.Fatalf("unable to create directory '%s': %v", baseDir, err)
+		d.skipDown = os.IsExist(err)
+		klog.Errorf("unable to create directory '%s': %v", baseDir, err)
 		return err
 	}
 
 	if !d.DoNotEnableServices {
 		if err := d.enableServices(); err != nil {
-			klog.Fatalf("unable to enable GCP services: %v", err)
+			klog.Errorf("unable to enable GCP services: %v", err)
 			return err
 		}
 	}
@@ -76,14 +77,14 @@ func (d *deployer) Up() error {
 	// If we do not have a service account token then create the SA
 	if d.ServiceAccountToken == "" {
 		if err := d.createServiceAccount(); err != nil {
-			klog.Fatalf("unable to create GCP service account: %v", err)
+			klog.Errorf("unable to create GCP service account: %v", err)
 			return err
 		}
 	}
 
 	pullSecretContent, err := os.ReadFile(d.PullSecret)
 	if err != nil {
-		klog.Fatalf("unable to read pull secret file '%s': %v", d.PullSecret, err)
+		klog.Errorf("unable to read pull secret file '%s': %v", d.PullSecret, err)
 		return err
 	}
 
@@ -103,14 +104,14 @@ func (d *deployer) Up() error {
 
 	b, err := yaml.Marshal(&installConfig)
 	if err != nil {
-		klog.Fatalf("unable to marshal openshift install file %v", err)
+		klog.Errorf("unable to marshal openshift install file %v", err)
 		return err
 	}
 
 	installConfigFile := filepath.Join(baseDir, "install-config.yaml")
 
 	if err := os.WriteFile(installConfigFile, b, 0644); err != nil {
-		klog.Fatalf("unable to write openshift install file %v", err)
+		klog.Errorf("unable to write openshift install file %v", err)
 		return err
 	}
 
@@ -125,7 +126,7 @@ func (d *deployer) Up() error {
 	os.Setenv("GOOGLE_CREDENTIALS", d.getServiceAccountToken())
 	// we want to see the output so use process.ExecJUnit
 	if err := process.ExecJUnit("openshift-install", args, os.Environ()); err != nil {
-		klog.Fatalf("unable to create open shift cluster %v", err)
+		klog.Errorf("unable to create open shift cluster %v", err)
 		return err
 	}
 
@@ -176,6 +177,7 @@ func (d *deployer) enableServices() error {
 var roles = []string{
 	"compute.admin",
 	"dns.admin",
+	"iam.roleAdmin",
 	"iam.securityAdmin",
 	"iam.serviceAccountAdmin",
 	"iam.serviceAccountUser",

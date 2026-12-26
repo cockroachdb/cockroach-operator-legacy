@@ -57,7 +57,7 @@ test/apis:
 
 .PHONY: test/pkg
 test/pkg:
-	bazel test //pkg/... --test_arg=-test.v
+	bazel test //pkg/... //e2e/kubetest2-openshift/... --test_arg=-test.v
 
 # This runs the all of the verify scripts and
 # takes a bit of time.
@@ -174,6 +174,7 @@ test/e2e/gke:
 	bazel build //hack/bin/...
 	PATH=${PATH}:$(BINPATH)/hack/bin kubetest2 gke --cluster-name=$(CLUSTER_NAME) \
 		--zone=$(GCP_ZONE) --project=$(GCP_PROJECT) \
+		--machine-type=n2-standard-4 \
 		--version latest --up --down -v 10 --ignore-gcp-ssh-key \
 		--test=exec -- make test/e2e/testrunner-gke
 

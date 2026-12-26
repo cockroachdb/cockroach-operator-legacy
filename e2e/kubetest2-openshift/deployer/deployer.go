@@ -37,6 +37,9 @@ type deployer struct {
 	// generic parts
 	commonOptions types.Options
 
+	// skipDown is set when Up finds an existing cluster, which Down must not destroy
+	skipDown bool
+
 	// Todo I am not certian we need KubeconfigPath
 
 	KubeconfigPath string `flag:"kubeconfig" desc:"flag for the kubeconfig path"`
