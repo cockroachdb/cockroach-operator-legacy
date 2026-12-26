@@ -376,7 +376,3 @@ publish-operator:
 .PHONY: release/publish-operator-openshift
 publish-operator-openshift:
 	./build/release/teamcity-publish-openshift.sh
-
-.PHONY: release/publish-openshift-bundle
-release/publish-openshift-bundle:
-	./build/release/teamcity-publish-openshift-bundle.sh

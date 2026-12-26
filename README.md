@@ -241,13 +241,22 @@ image, submit the bundles in follow-up PRs to the Red Hat repositories.
 4. Run `make release/generate-bundle`. It creates `bundle/cockroachdb-certified` and
    `bundle/cockroachdb-certified-rhmp`, pinning the operator image to a digest. Check
    package, version, channel, related images, CRD, and OpenShift range in each bundle.
-5. Publish and check each bundle using `build/release/teamcity-publish-openshift-bundle.sh`
-   in the release environment. The default is the certified
-   bundle; `MARKETPLACE` selects the Marketplace variant. Complete the applicable
-   Red Hat Connect publication requirements and submit the generated bundles to
-   [certified-operators](https://github.com/redhat-openshift-ecosystem/certified-operators)
-   and [redhat-marketplace-operators](https://github.com/redhat-openshift-ecosystem/redhat-marketplace-operators).
-   Use `operators/<package>/<version>/`, with no leading `v` in the directory version.
+   Bundles can only reference CockroachDB images that are certified and published in
+   Red Hat Connect, so check that `crdb-versions.yaml` has the versions you expect.
+5. Open a pull request titled `operator cockroachdb-certified (<version>)` in
+   [certified-operators](https://github.com/redhat-openshift-ecosystem/certified-operators).
+   Add only the bundle's `manifests/` and `metadata/` directories, under
+   `operators/cockroachdb-certified/<version>/`, with no leading `v` in the version.
+   Red Hat's pipeline builds, certifies, and publishes the bundle image from the pull
+   request. There is no separate step to push or certify a bundle image.
+
+   - The `check_pruned_graph` and `check_operator_name` warnings are expected.
+   - If the pipeline fails for a reason unrelated to the bundle, retry it by commenting
+     `/pipeline restart operator-hosted-pipeline`, or
+     `/pipeline restart operator-release-pipeline` after the merge.
+   - To also release to the Marketplace catalog for OpenShift 4.21 and earlier, open a
+     similar pull request with the `cockroachdb-certified-rhmp` bundle in
+     [redhat-marketplace-operators](https://github.com/redhat-openshift-ecosystem/redhat-marketplace-operators).
 6. Check the certification results and the post-merge release pipeline. The release
    bot's `Release info` lists the published bundle and updated index tags. Confirm
    the intended catalogs and mirrors contain the release; check the package/version
