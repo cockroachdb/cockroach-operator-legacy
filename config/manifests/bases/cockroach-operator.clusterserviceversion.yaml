@@ -195,7 +195,7 @@ spec:
   - email: support@cockroachlabs.com
     name: Cockroach Labs Support
   maturity: stable
-  minKubeVersion: 1.18.0
+  minKubeVersion: 1.25.0
   provider:
     name: Cockroach Labs
   relatedImages:

@@ -25,11 +25,11 @@ see [Publish OpenShift bundles](README.md#publish-openshift-bundles).
 
 ### Platform versions
 
-The v2.18.6 release prepares these catalog ranges:
+The v2.18.8 release prepares these catalog ranges:
 
 | Package | OpenShift catalog range |
 | --- | --- |
-| `cockroachdb-certified` | 4.12-4.22 |
+| `cockroachdb-certified` | 4.12 and later |
 | `cockroachdb-certified-rhmp` | 4.12-4.21 |
 
 | OpenShift | Kubernetes minor |
@@ -38,12 +38,17 @@ The v2.18.6 release prepares these catalog ranges:
 | 4.20 | 1.33 |
 | 4.21 | 1.34 |
 | 4.22 | 1.35 |
+| 4.23 | 1.36 |
+| 5.0 | 1.36 |
+
+The certified range has no upper limit, so later OpenShift versions list the operator
+too. A listing doesn't mean that version has been tested.
 
 These are release targets until testing and certification are complete. The CSV's
 `minKubeVersion` is a minimum, not a tested maximum. Confirm that the published
 release is available and supported on your platform before installing it.
 
-OpenShift 4.22 removes the Marketplace catalog. Use the certified package for new
+OpenShift 4.22 and later have no Marketplace catalog. Use the certified package for new
 installations there. Existing Marketplace installations need a supported package
 transition; changing the Subscription package name alone is not a normal update.
 See [Red Hat's catalog guidance](https://access.redhat.com/solutions/7137196).
@@ -110,9 +115,11 @@ upgrades also require their own finalization and rollback procedure.
 ### Before upgrading OpenShift
 
 Confirm the installed operator is supported on the destination platform and its
-package is available in the destination catalog or mirror. Upgrade OpenShift as a
-separate change, keeping the database version fixed. Afterward, check catalog readiness,
-Subscription resolution, operator availability, database pods, and SQL health.
+package is available in the destination catalog or mirror. For OpenShift 4.23 and 5.0,
+update the operator to v2.18.8 or later first; earlier releases are not in those
+catalogs. Upgrade OpenShift as a separate change, keeping the database version fixed.
+Afterward, check catalog readiness, Subscription resolution, operator availability,
+database pods, and SQL health.
 
 For migration to the Helm-installed CockroachDB Operator, use the separate
 [migration guide](https://www.cockroachlabs.com/docs/v26.2/migrate-cockroachdb-kubernetes-operator).

@@ -25,7 +25,7 @@ OpenShift Nightly: [![OpenShift Nightly](https://teamcity.cockroachdb.com/guestA
 
 ## Prerequisites
 
-- Kubernetes 1.18 or higher
+- Kubernetes 1.25 or higher
 - [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
 - A GKE cluster (`n2-standard-4` is the minimum requirement for testing)
 
@@ -218,10 +218,12 @@ image, submit the bundles in follow-up PRs to the Red Hat repositories.
 
 1. Set the intended catalog ranges in `hack/bundle.sh` before the release. It writes
    `com.redhat.openshift.versions` into each generated bundle's `metadata/annotations.yaml`.
-   For v2.18.6, the certified range is 4.12-4.22 and Marketplace is 4.12-4.21, because
-   OpenShift 4.22 removes the Marketplace catalog.
-2. Run the existing CI and target OpenShift tests. The creation/upgrade CI targets
-   Kubernetes 1.35.
+   For v2.18.8, the certified range is 4.12-5.0. Raise the upper limit once a newer
+   OpenShift version is tested, because the operator is listed on every version in the
+   range. Marketplace stays at 4.12-4.21, because OpenShift 4.22 and later have no
+   Marketplace catalog.
+2. Run the existing CI and target OpenShift tests. The k3d end-to-end CI targets
+   Kubernetes 1.36, the version in OpenShift 5.0.
    Smoke tests need the published image. To reuse the OpenShift suites on a dedicated
    test cluster, run:
 

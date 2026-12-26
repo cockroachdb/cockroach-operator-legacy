@@ -22,8 +22,9 @@ if [[ -z "${BUILD_WORKSPACE_DIRECTORY:-}" ]]; then
 fi
 
 # Catalog targets for this release. Complete the platform checks in README.md
-# before publishing these bundles. The Marketplace catalog is removed in OCP 4.22.
-openshift_versions="v4.12-v4.22"
+# before publishing these bundles. Raise the certified limit once a newer OpenShift
+# version is tested. The Marketplace catalog is removed in OCP 4.22.
+openshift_versions="v4.12-v5.0"
 marketplace_openshift_versions="v4.12-v4.21"
 
 # ensure tool dependencies are on the path
