@@ -67,7 +67,7 @@ publish_operator_image() {
   APP_VERSION="v${VERSION}" \
   DOCKER_REGISTRY="${REGISTRY}" \
   DOCKER_IMAGE_REPOSITORY="${IMAGE%:*}" \
-  bazel run --stamp --platforms=@io_bazel_rules_go//go/toolchain:linux_amd64 //:push_operator_image
+  bazel run --stamp //:push_operator_image
 }
 
 preflight_operator() {

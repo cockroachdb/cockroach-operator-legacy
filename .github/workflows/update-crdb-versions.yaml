@@ -30,7 +30,7 @@ jobs:
         uses: actions/cache@v3
         with:
           path: "~/.cache/bazel"
-          key: bazel
+          key: bazel-${{ hashFiles('.bazeliskrc', 'MODULE.bazel', 'go.sum', 'hack/bin/deps.bzl') }}
       - name: Update CRDB version
         run: make release/gen-templates
       - name: Create PR

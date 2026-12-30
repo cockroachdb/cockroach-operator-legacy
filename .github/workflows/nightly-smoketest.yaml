@@ -42,7 +42,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: "~/.cache/bazel"
-          key: bazel
+          key: bazel-${{ hashFiles('.bazeliskrc', 'MODULE.bazel', 'go.sum', 'hack/bin/deps.bzl') }}
 
       - name: Set up matching kubectl
         uses: azure/setup-kubectl@v4

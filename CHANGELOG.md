@@ -8,6 +8,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 # [Unreleased](https://github.com/cockroachdb/cockroach-operator/compare/v2.18.8...master)
 * Added support for CockroachDB v24.1.35, v24.3.38, v24.3.39, v25.2.29, v25.2.30, v25.2.31, v25.2.32, v25.4.21, v25.4.22, v25.4.23, v25.4.24, v26.2.12, v26.2.13, v26.2.14, v26.2.15, v26.3.6, v26.3.7, v26.3.8, v26.4.1, v26.4.2, and v26.4.3.
 * CockroachDB versions no longer need a Red Hat certified image to be supported by `cockroachDBVersion`, unless the operator is installed from OperatorHub. This also adds 22 older versions, from v22.1.6 to v25.4.0, that have no certified image.
+* Updated Go dependencies with known vulnerabilities, including `golang.org/x/net`, `golang.org/x/text`, and `spdystream`, and moved the database driver from pgx v4 to v5.
 
 # [v2.18.8](https://github.com/cockroachdb/cockroach-operator/compare/v2.18.7...v2.18.8)
 * Extended the certified bundle's OpenShift catalog target through 5.0, which includes 4.23. The Marketplace bundle's target stays at 4.21, the last OpenShift release with a Marketplace catalog.

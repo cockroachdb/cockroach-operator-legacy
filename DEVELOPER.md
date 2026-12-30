@@ -1,8 +1,7 @@
 # Developer Notes
 
-This project requires bazel. Version 4.0.0 has been tested.
-
-See: https://docs.bazel.build/versions/master/install.html
+This project requires Bazel 9. Install [Bazelisk](https://github.com/bazelbuild/bazelisk) 1.19 or later as `bazel`,
+which runs the version set in `.bazeliskrc`.
 
 Take a look at the [Makefile](https://github.com/cockroachdb/cockroach-operator/blob/master/Makefile) for various
 targets you can run. The e2e testing requires a container engine like docker running as it starts a K8s cluster with
@@ -12,14 +11,14 @@ You will also need kubectl and a running Kubernetes cluster to run the k8s targe
 
 Bazel has been primarily tested on Linux but "should" run on macOS as well. Windows at this time has not been tested.
 
-If you are new to Bazel take a look at the Workspace file, as it lays out which rule sets we are using, such as docker
-rules and k8s rules. The Makefile notes below talk about the different target groups that run various bazel commands.
+If you are new to Bazel take a look at `MODULE.bazel`, as it lays out which rule sets we are using, such as the Go and
+container image rules. The Makefile notes below talk about the different target groups that run various bazel commands.
 
 ### Requirements
 
 Just a quick recap of above. Please install the following.
 
-1. Bazel
+1. Bazelisk
 1. Container Engine
 1. kubectl
 
@@ -29,11 +28,20 @@ We have four different groups of commands withing the Makefile
 
 1. Testing targets - targets that a run during CI and you can run locally
 2. Dev targets - build commands
-3. Kubernetes targets - we use `rules_k8s` that allow the deployment of the operatator to an existing registry and k8s
-   cluster
+3. Kubernetes targets - deploy the operator to an existing registry and k8s cluster
 4. Release targets - this is WIP, but allows for pushing the operator container to a registry
 
 Please run the testing targets locally before you push a PR.
+
+## Updating Dependencies
+
+Bazel reads Go dependencies from `go.mod`. After changing them, run `make dev/syncdeps` to update the BUILD files and
+`MODULE.bazel`.
+
+If Bazel warns that a module was "implicitly updated to higher versions", raise it in `go.mod` to match. Otherwise the
+operator image and `go test` use different versions.
+
+The binaries in `//hack/bin` are listed in `hack/bin/deps.bzl`.
 
 ## Running Locally
 

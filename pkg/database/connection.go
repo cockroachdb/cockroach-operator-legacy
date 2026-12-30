@@ -32,8 +32,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	"github.com/cockroachdb/cockroach-operator/pkg/kube"
-	"github.com/jackc/pgx/v4"
-	"github.com/jackc/pgx/v4/stdlib"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
 )
 
 const (
@@ -104,7 +104,6 @@ func NewDbConnection(dbConn *DBConnection) (*sql.DB, error) {
 		}
 		dialerFunc := podDialer.DialContext
 		c.DialFunc = &dialerFunc
-		c.LookupFunc = lookupFunc
 	}
 
 	db, err := c.openDB()
@@ -125,9 +124,6 @@ type dbConfig struct {
 	// DialFunc defaults to net.Dialer.DialContext. Set to kube.PodDailer.DialContext
 	// if connecting to a k8s pod.
 	DialFunc *func(context.Context, string, string) (net.Conn, error)
-	// LookupFunc defaults to a stub, which is suitable for use with
-	// kube.Dialer
-	LookupFunc func(context.Context, string) ([]string, error)
 	// TLSConfig describes the TLS configuration for this database connection.
 	// nil disabled TLS connections.
 	// CA certs should be specified via RootCAs
@@ -226,7 +222,7 @@ func (c dbConfig) openDB() (*sql.DB, error) {
 			return nil, errors.New("dial func is not set")
 		}
 		pgCfg.DialFunc = *c.DialFunc
-		pgCfg.LookupFunc = c.LookupFunc
+		pgCfg.LookupFunc = lookupFunc
 	}
 
 	pgCfg.TLSConfig = c.TLSConfig

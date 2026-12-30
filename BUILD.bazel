@@ -3,15 +3,10 @@
 # gazelle:exclude docs/generated/reference/generate/json_swagger
 
 load("@aspect_bazel_lib//lib:expand_template.bzl", "expand_template")
-
-# TODO
 load("@bazel_gazelle//:def.bzl", "gazelle")
-load("@bazel_skylib//rules:native_binary.bzl", "native_binary")
 load("@rules_oci//oci:defs.bzl", "oci_push")
 
-# export WORKSPACE so workspace_binary rules can be used outside the root
 exports_files([
-    "WORKSPACE",
     "LICENSE",
     "go.mod",
     "go.sum",

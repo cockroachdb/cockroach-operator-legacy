@@ -1,7 +1,7 @@
 load("@aspect_bazel_lib//lib:expand_template.bzl", "expand_template")
 load("@io_bazel_rules_go//go:def.bzl", "go_binary", "go_library")
 load("@rules_oci//oci:defs.bzl", "oci_image", "oci_image_index")
-load("@rules_pkg//:pkg.bzl", "pkg_tar")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 
 expand_template(
     name = "labels",
@@ -53,6 +53,7 @@ go_library(
 pkg_tar(
     name = "licenses",
     srcs = ["//:license"],
+    extension = "tar.gz",
     mode = "0755",
     package_dir = "/licenses",
 )
@@ -68,7 +69,7 @@ oci_image_index(
 
 oci_image(
     name = "cockroach_image_linux_amd64",
-    # References container_pull from WORKSPACE
+    # References oci.pull from MODULE.bazel
     base = "@redhat_ubi_minimal_linux_amd64",
     entrypoint = ["./cockroach-operator"],
     labels = ":labels",
@@ -81,7 +82,7 @@ oci_image(
 
 oci_image(
     name = "cockroach_image_linux_arm64",
-    # References container_pull from WORKSPACE
+    # References oci.pull from MODULE.bazel
     base = "@redhat_ubi_minimal_linux_arm64_v8",
     entrypoint = ["./cockroach-operator"],
     labels = ":labels",
@@ -95,12 +96,14 @@ oci_image(
 pkg_tar(
     name = "operator_image_linux_amd64",
     srcs = ["//cmd/cockroach-operator/linux-amd64:cockroach-operator-linux-amd64"],
+    extension = "tar.gz",
     visibility = ["//visibility:public"],
 )
 
 pkg_tar(
     name = "operator_image_linux_arm64",
     srcs = ["//cmd/cockroach-operator/linux-arm64:cockroach-operator-linux-arm64"],
+    extension = "tar.gz",
     visibility = ["//visibility:public"],
 )
 

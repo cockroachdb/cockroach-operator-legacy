@@ -1,0 +1,2 @@
+# Keep the root glob out of Bazel's output symlinks.
+ignore_directories(["bazel-*"])
