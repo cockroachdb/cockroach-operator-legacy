@@ -159,38 +159,53 @@ func (d *CockroachNodeDrainer) makeDrainStatusChecker(id uint) func(ctx context.
 			return 0, err
 		}
 
-		r := csv.NewReader(strings.NewReader(stdout))
-		// skip header
-		if _, err := r.Read(); err != nil {
-			return 0, err
+		replicas, err := parseDrainStatus(stdout, id)
+		if err == nil {
+			d.Logger.V(int(zapcore.InfoLevel)).Info(
+				"draining node due to decommission",
+				"id", id,
+				"replicas", replicas,
+			)
 		}
-
-		record, err := r.Read()
-		if err != nil {
-			return 0, errors.Wrapf(err, "failed to get node draining status, id=%d", id)
-		}
-
-		isLive, replicasStr, isDecommissioning := record[8], record[9], record[10]
-
-		d.Logger.V(int(zapcore.InfoLevel)).Info(
-			"draining node due to decommission",
-			"id", id,
-			"isLive", isLive,
-			"replicas", replicasStr,
-			"isDecommissioning", isDecommissioning,
-		)
-
-		if isLive != "true" || isDecommissioning != "true" {
-			return 0, errors.New("unexpected node status")
-		}
-
-		replicas, err := strconv.ParseUint(replicasStr, 10, 64)
-		if err != nil {
-			return 0, errors.Wrap(err, "failed to parse replicas number")
-		}
-
-		return replicas, nil
+		return replicas, err
 	}
+}
+
+// parseDrainStatus parses the CSV output of `cockroach node status --decommission`.
+// A decommissioning node that has drained all its replicas may go offline before
+// the operator finalizes the decommission, so an offline node is accepted once its
+// replica count reaches zero.
+func parseDrainStatus(stdout string, id uint) (uint64, error) {
+	r := csv.NewReader(strings.NewReader(stdout))
+	// skip header
+	if _, err := r.Read(); err != nil {
+		return 0, err
+	}
+
+	record, err := r.Read()
+	if err != nil {
+		return 0, errors.Wrapf(err, "failed to get node draining status, id=%d", id)
+	}
+	if len(record) < 11 {
+		return 0, errors.Errorf("unexpected node status: got %d columns, want at least 11", len(record))
+	}
+
+	isLive, replicasStr, isDecommissioning := record[8], record[9], record[10]
+
+	if isDecommissioning != "true" {
+		return 0, errors.New("unexpected node status")
+	}
+
+	replicas, err := strconv.ParseUint(replicasStr, 10, 64)
+	if err != nil {
+		return 0, errors.Wrap(err, "failed to parse replicas number")
+	}
+
+	if isLive != "true" && !(isLive == "false" && replicas == 0) {
+		return 0, errors.New("unexpected node status")
+	}
+
+	return replicas, nil
 }
 
 func (d *CockroachNodeDrainer) executeDrainCmd(ctx context.Context, id uint, gRPCPort int32) error {
