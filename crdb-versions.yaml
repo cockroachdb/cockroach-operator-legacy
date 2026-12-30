@@ -397,6 +397,9 @@ CrdbVersions:
 - image: cockroachdb/cockroach:v24.1.34
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:785511a881c06bc87e05c5823eb893c929a73efadcf72ad642228891e1f8639f
   tag: v24.1.34
+- image: cockroachdb/cockroach:v24.1.35
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:da5c684e5c4ae31593eb795b2c64b009c12d6dec9b23f10cc7199bce1d19a2b9
+  tag: v24.1.35
 - image: cockroachdb/cockroach:v24.2.0
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:cad60044ad6573bd80b65e892a9ec0510dbe4fcbbfc6b51010ecf419f56f1024
   tag: v24.2.0
@@ -526,6 +529,12 @@ CrdbVersions:
 - image: cockroachdb/cockroach:v24.3.37
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:96d8104049be7b055411ae921a7c657f0575e968dd1893b894b8df5f068f7158
   tag: v24.3.37
+- image: cockroachdb/cockroach:v24.3.38
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:269ecf63ff9d6f4a991f201461a1071ca2413dc33b2b6278673f3280a32d9ff6
+  tag: v24.3.38
+- image: cockroachdb/cockroach:v24.3.39
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:e468cca7b3a884fd49b125627106a1dcce0915f1c23a1d10bef058e0ef514edb
+  tag: v24.3.39
 - image: cockroachdb/cockroach:v25.1.0
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:8e8c081c231b5b15eca483ceec16ea9190ba73aae6e421865162446eb584519a
   tag: v25.1.0
@@ -643,6 +652,18 @@ CrdbVersions:
 - image: cockroachdb/cockroach:v25.2.28
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:2568557319d5fa26daecf40a876d447650d321cea4fbfe58285cdc52a586929d
   tag: v25.2.28
+- image: cockroachdb/cockroach:v25.2.29
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:12afc3dd8d17cf238d59a8ed4d2929196b69fbffa762e5f483754b9112b756c1
+  tag: v25.2.29
+- image: cockroachdb/cockroach:v25.2.30
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:54cd38238f9d29433f2af4eda80760871fd4ae70316ab1d83ecd8d2e6296f486
+  tag: v25.2.30
+- image: cockroachdb/cockroach:v25.2.31
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:9f86f4e00ffa9b25fa2e04dd2ffb5a3b83c9371fe72a0a51c7f5972da76ccd46
+  tag: v25.2.31
+- image: cockroachdb/cockroach:v25.2.32
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:1c5e2d9952e66593faa5da923767794ceb4e0c78da6c49e4f06dd821d6b1d586
+  tag: v25.2.32
 - image: cockroachdb/cockroach:v25.3.0
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:80183c72761fb64ed665c6e7699b499b08f96ae66e6a97027216dd1aa805b0aa
   tag: v25.3.0
@@ -724,6 +745,18 @@ CrdbVersions:
 - image: cockroachdb/cockroach:v25.4.20
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:95ab2e336ff97b6b696be78aa783aec55e57af6505481599aa2ee242c033016d
   tag: v25.4.20
+- image: cockroachdb/cockroach:v25.4.21
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:533f63bea0273f5cdd035988b1a4f978f75fb360fab09ee6fe22c57612d4b07e
+  tag: v25.4.21
+- image: cockroachdb/cockroach:v25.4.22
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:1fa7b145f4594546dd4d15c4c5f591a68da8aa0686f165595e6722d923f6b06c
+  tag: v25.4.22
+- image: cockroachdb/cockroach:v25.4.23
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:be5eaa752abf439440d4085be3599b4ca5b3dd19841c6c70affabac26753f14c
+  tag: v25.4.23
+- image: cockroachdb/cockroach:v25.4.24
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:62c64b1749d236e569ace5cc03c7617e07fa4532cebe735e78a4d878f24c136e
+  tag: v25.4.24
 - image: cockroachdb/cockroach:v26.1.0
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:f3244dc3f59928a9aca8d0d9053d6101c3413fe8c3064536d94b84237ae8fb10
   tag: v26.1.0
@@ -787,6 +820,15 @@ CrdbVersions:
 - image: cockroachdb/cockroach:v26.2.11
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:c7b6a42fcd705b650cef01050352ca81583add8176121be61ec7b552cd40237d
   tag: v26.2.11
+- image: cockroachdb/cockroach:v26.2.12
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:bf18799bf8844e19da379e025e4c0a21843db38185e97afbb560252636afb44f
+  tag: v26.2.12
+- image: cockroachdb/cockroach:v26.2.14
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:c0c7061472aa13f50f4137c7b7fdf46e7419203e9846059b2ae6b106245f5a4d
+  tag: v26.2.14
+- image: cockroachdb/cockroach:v26.2.15
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:716a825adde66978c693fb6a1f5c67a01ee9406aeb91d9a0b1e655d1a0cda0ec
+  tag: v26.2.15
 - image: cockroachdb/cockroach:v26.3.0
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:a6114d86042fe58f9f8d519d4a01d5b1c2712c20e71bae402b2dfb85e305f31e
   tag: v26.3.0
@@ -805,6 +847,18 @@ CrdbVersions:
 - image: cockroachdb/cockroach:v26.3.5
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:6f7608f100a7cc12ee7bc20e89327ff65a125bbf954e942fb8676d51f44742f1
   tag: v26.3.5
+- image: cockroachdb/cockroach:v26.3.7
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:6bdaee9e3071f70fd6f136ff7a7d8590577d187cbe98a234c055628c700120b2
+  tag: v26.3.7
+- image: cockroachdb/cockroach:v26.3.8
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:36239b80c67f556c8d43a51dde9439666d72aab481f86792daf011fa34ccfe7d
+  tag: v26.3.8
 - image: cockroachdb/cockroach:v26.4.0
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:7a217b0fb312e4b7aece39ce50c314e6ccdeac51a78cf8aa6c957a56ed2f6b27
   tag: v26.4.0
+- image: cockroachdb/cockroach:v26.4.1
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:60c9a489781101e27765446d54ce0e4dab1b4df10043dbacc74172f98d448972
+  tag: v26.4.1
+- image: cockroachdb/cockroach:v26.4.3
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:10139f5496408ee528f8efa10572ed58b0d295f886dd9cf2efa996fc59d1e867
+  tag: v26.4.3
