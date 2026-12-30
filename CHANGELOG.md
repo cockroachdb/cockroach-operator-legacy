@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-# [Unreleased](https://github.com/cockroachdb/cockroach-operator/compare/v2.18.7...master)
+# [Unreleased](https://github.com/cockroachdb/cockroach-operator/compare/v2.18.8...master)
+
+# [v2.18.8](https://github.com/cockroachdb/cockroach-operator/compare/v2.18.7...v2.18.8)
 * Extended the certified bundle's OpenShift catalog target through 5.0, which includes 4.23. The Marketplace bundle's target stays at 4.21, the last OpenShift release with a Marketplace catalog.
 * Added support for CockroachDB v25.2.27, v25.2.28, v25.4.20, v26.2.11, v26.3.5, and v26.4.0.
 * Corrected the documented minimum Kubernetes version from 1.18 to 1.25, the version in OpenShift 4.12. The operator already needed the `policy/v1` API, which Kubernetes 1.21 introduced, so older clusters never got a StatefulSet.
