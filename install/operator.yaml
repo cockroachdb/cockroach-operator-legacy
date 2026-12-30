@@ -919,6 +919,8 @@ spec:
           value: cockroachdb/cockroach:v26.2.11
         - name: RELATED_IMAGE_COCKROACH_v26_2_12
           value: cockroachdb/cockroach:v26.2.12
+        - name: RELATED_IMAGE_COCKROACH_v26_2_13
+          value: cockroachdb/cockroach:v26.2.13
         - name: RELATED_IMAGE_COCKROACH_v26_2_14
           value: cockroachdb/cockroach:v26.2.14
         - name: RELATED_IMAGE_COCKROACH_v26_2_15
@@ -935,6 +937,8 @@ spec:
           value: cockroachdb/cockroach:v26.3.4
         - name: RELATED_IMAGE_COCKROACH_v26_3_5
           value: cockroachdb/cockroach:v26.3.5
+        - name: RELATED_IMAGE_COCKROACH_v26_3_6
+          value: cockroachdb/cockroach:v26.3.6
         - name: RELATED_IMAGE_COCKROACH_v26_3_7
           value: cockroachdb/cockroach:v26.3.7
         - name: RELATED_IMAGE_COCKROACH_v26_3_8
@@ -943,6 +947,8 @@ spec:
           value: cockroachdb/cockroach:v26.4.0
         - name: RELATED_IMAGE_COCKROACH_v26_4_1
           value: cockroachdb/cockroach:v26.4.1
+        - name: RELATED_IMAGE_COCKROACH_v26_4_2
+          value: cockroachdb/cockroach:v26.4.2
         - name: RELATED_IMAGE_COCKROACH_v26_4_3
           value: cockroachdb/cockroach:v26.4.3
         - name: OPERATOR_NAME
