@@ -41,6 +41,7 @@ var (
 func TestUpdateCrdbVersions(t *testing.T) {
 	images := []struct {
 		Note string
+		Arch string
 		Sha  string
 		Tag  string
 	}{
@@ -49,6 +50,8 @@ func TestUpdateCrdbVersions(t *testing.T) {
 		{Sha: "sha256:image1.2", Tag: "v1.2"},
 		{Sha: "sha256:image1.10", Tag: "v1.10"},
 		{Sha: "sha256:image2", Tag: "v2"},
+		{Note: "only amd64 is wanted", Arch: "arm64", Sha: "sha256:image2-arm64", Tag: "v2"},
+		{Note: "only amd64 is wanted", Arch: "s390x", Sha: "sha256:image2-s390x", Tag: "v2"},
 		{Note: "v19* not supported", Tag: "v19.0.1"},
 		{Note: "v21.1.8 has an issue with rollbacks", Tag: "v21.1.8"},
 		{Note: "latest isn't stable", Tag: "latest"},
@@ -76,6 +79,7 @@ func TestUpdateCrdbVersions(t *testing.T) {
 {{ range $index, $el:= . }}
   {{ if $index }},{{ end }}
   {
+    "architecture": "{{ or $el.Arch "amd64" }}",
     "docker_image_digest": "{{ $el.Sha }}",
     "repositories": [
       { "tags": [{ "name": "{{ $el.Tag }}" }] }
@@ -171,8 +175,8 @@ func TestUpdateCrdbVersionsFailsWhenDockerRegistryRemainsUnavailable(t *testing.
 func TestFetchDockerRegistryTagsRetriesMidPagination(t *testing.T) {
 	redHatServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `{"data":[
-			{"docker_image_digest":"sha256:image1","repositories":[{"tags":[{"name":"v1"}]}]},
-			{"docker_image_digest":"sha256:image2","repositories":[{"tags":[{"name":"v2"}]}]}
+			{"architecture":"amd64","docker_image_digest":"sha256:image1","repositories":[{"tags":[{"name":"v1"}]}]},
+			{"architecture":"amd64","docker_image_digest":"sha256:image2","repositories":[{"tags":[{"name":"v2"}]}]}
 		]}`)
 	}))
 	defer redHatServer.Close()
@@ -232,8 +236,8 @@ func TestUpdateVersionsFileKeepsFileOnRemoval(t *testing.T) {
 	// Generation only sees v1 and v2, so v1.2 would be removed.
 	redHatServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `{"data":[
-			{"docker_image_digest":"sha256:image1","repositories":[{"tags":[{"name":"v1"}]}]},
-			{"docker_image_digest":"sha256:image2","repositories":[{"tags":[{"name":"v2"}]}]}
+			{"architecture":"amd64","docker_image_digest":"sha256:image1","repositories":[{"tags":[{"name":"v1"}]}]},
+			{"architecture":"amd64","docker_image_digest":"sha256:image2","repositories":[{"tags":[{"name":"v2"}]}]}
 		]}`)
 	}))
 	defer redHatServer.Close()
@@ -284,7 +288,7 @@ CrdbVersions:
 func TestUpdateVersionsFileBootstrapsMissingFile(t *testing.T) {
 	redHatServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `{"data":[
-			{"docker_image_digest":"sha256:image1","repositories":[{"tags":[{"name":"v1"}]}]}
+			{"architecture":"amd64","docker_image_digest":"sha256:image1","repositories":[{"tags":[{"name":"v1"}]}]}
 		]}`)
 	}))
 	defer redHatServer.Close()
@@ -309,8 +313,8 @@ func TestUpdateVersionsFileBootstrapsMissingFile(t *testing.T) {
 func TestFetchDockerRegistryTagsBeyondAnonymousHubLimit(t *testing.T) {
 	redHatServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprint(w, `{"data":[
-			{"docker_image_digest":"sha256:image1","repositories":[{"tags":[{"name":"v1"}]}]},
-			{"docker_image_digest":"sha256:image2","repositories":[{"tags":[{"name":"v2"}]}]}
+			{"architecture":"amd64","docker_image_digest":"sha256:image1","repositories":[{"tags":[{"name":"v1"}]}]},
+			{"architecture":"amd64","docker_image_digest":"sha256:image2","repositories":[{"tags":[{"name":"v2"}]}]}
 		]}`)
 	}))
 	defer redHatServer.Close()

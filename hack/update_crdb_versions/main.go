@@ -62,8 +62,12 @@ const (
 	// TODO(rail): we may need to add pagination handling in case we pass 500 versions
 	// Use anonymous API to get the list of published images from the RedHat Catalog.
 	reqPath = "/api/containers/v1/repositories/registry/registry.connect.redhat.com/" +
-		"repository/cockroachdb/cockroach/images?" +
-		"include=data.docker_image_digest,data.repositories&page_size=500&page=0"
+		"repository/cockroachdb/cockroach/images?filter=architecture==" + redhatArch +
+		"&include=data.architecture,data.docker_image_digest,data.repositories&page_size=500&page=0"
+
+	// The catalog has a separate image per architecture under the same tag. The
+	// certified operator image is amd64 only, so its database images are too.
+	redhatArch = "amd64"
 )
 
 var (
@@ -366,6 +370,9 @@ func generateOutput(resp *apiResponse, dockerHubTags map[string]bool) *yamlOutpu
 	output := new(yamlOutput)
 	usedTags := make(map[string]bool)
 	for _, data := range resp.Data {
+		if data.Architecture != redhatArch {
+			continue
+		}
 		for _, r := range data.Repos {
 			for _, tag := range r.Tags {
 				if !isValid(tag.Name) || usedTags[tag.Name] || !dockerHubTags[tag.Name] {
@@ -435,6 +442,7 @@ func ValidateNoVersionRemovals(existing, updated []string) error {
 // apiResponse encapsulates the response from the RH Catalog API.
 type apiResponse struct {
 	Data []struct {
+		Architecture string `json:"architecture"`
 		// Digest is used for digest pinning in OLM bundles (e.g. sha256@<sha>).
 		Digest string `json:"docker_image_digest"`
 		Repos  []struct {

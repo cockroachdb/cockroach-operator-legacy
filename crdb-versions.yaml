@@ -863,7 +863,7 @@ CrdbVersions:
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:7a217b0fb312e4b7aece39ce50c314e6ccdeac51a78cf8aa6c957a56ed2f6b27
   tag: v26.4.0
 - image: cockroachdb/cockroach:v26.4.1
-  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:60c9a489781101e27765446d54ce0e4dab1b4df10043dbacc74172f98d448972
+  redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:bf35df6f641d314fa446d68374250496d29cb1959a24cddca065c55b54accb44
   tag: v26.4.1
 - image: cockroachdb/cockroach:v26.4.2
   redhatImage: registry.connect.redhat.com/cockroachdb/cockroach@sha256:c2518f1b0a012b598307fcbdf0e292a63e7ded293c43be89655be5e034c6a003
