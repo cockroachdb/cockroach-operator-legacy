@@ -13,7 +13,6 @@
 # limitations under the License.
 
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file", "http_archive")
-load("@bazel_gazelle//:deps.bzl", "go_repository")
 
 # This controls the version for all openshift binaries (opm, oc, opernshift-install, etc.)
 OPENSHIFT_VERSION = "5.0.6"
@@ -80,17 +79,6 @@ def install():
     install_opm()
     install_openshift()
     install_preflight()
-
-    # Install golang.org/x/build as kubernetes/repo-infra requires it for the
-    # build-tar bazel target.
-    go_repository(
-        name = "org_golang_x_build",
-        build_file_generation = "on",
-        build_file_proto_mode = "disable",
-        importpath = "golang.org/x/build",
-        sum = "h1:hXVePvSFG7tPGX4Pwk1d10ePFfoTCc0QmISfpKOHsS8=",
-        version = "v0.0.0-20190927031335-2835ba2e683f",
-    )
 
 def install_misc():
     http_file(
@@ -518,3 +506,14 @@ def install_kubetest2_aws():
         sha256 = "a724288e8f2b87df89c711ed59fa2a09db5ad2b50a35cb3039fa610408b99b32",
         urls = ["https://github.com/aws/aws-k8s-tester/releases/download/v1.6.1/aws-k8s-tester-v1.6.1-darwin-amd64"],
     )
+
+def _hack_bin_impl(module_ctx):
+    install()
+    return module_ctx.extension_metadata(
+        # Lets `bazel mod tidy` maintain the use_repo list.
+        root_module_direct_deps = "all",
+        root_module_direct_dev_deps = [],
+        reproducible = True,
+    )
+
+hack_bin = module_extension(implementation = _hack_bin_impl)

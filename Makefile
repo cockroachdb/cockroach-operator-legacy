@@ -13,8 +13,7 @@
 # limitations under the License.
 
 #
-# This project requires the use of bazel.
-# Install instuctions https://docs.bazel.build/versions/master/install.html
+# This project requires the use of bazel. See DEVELOPER.md for how to install it.
 
 SHELL:=/usr/bin/env bash -O globstar
 
@@ -78,7 +77,7 @@ test/smoketest:
 # We can use this to only run one specific test
 .PHONY: test/e2e-short
 test/e2e-short:
-	bazel test //e2e/... --test_arg=--test.short
+	bazel test --test_env=HOME //e2e/... --test_arg=--test.short
 
 # End to end testing targets
 #
@@ -90,6 +89,8 @@ test/e2e-short:
 # downloaded from google storage by bazel.  See hack/bin/deps.bzl
 # Once the repo releases binaries we should vendor the tag or
 # download the built binaries.
+#
+# The tests need HOME to find the kubeconfig and cloud credentials. Bazel 9 replaces it by default.
 
 # This target is used by kubetest2-tester-exec when running a k3d test
 # It run k8s:k8s -type k3d which checks to see if k3d is up and running.
@@ -98,7 +99,7 @@ test/e2e-short:
 test/e2e/testrunner-k3d-%: PACKAGE=$*
 test/e2e/testrunner-k3d-%:
 	bazel run //hack/k8s:k8s -- -type k3d
-	bazel test --test_output=all --stamp --cache_test_results=no //e2e/$(PACKAGE)/... --test_arg=-test.v --test_arg=-test.parallel=4 --test_arg=parallel=true
+	bazel test --test_env=HOME --test_output=all --stamp --cache_test_results=no //e2e/$(PACKAGE)/... --test_arg=-test.v --test_arg=-test.parallel=4 --test_arg=parallel=true
 
 # Use this target to run e2e tests using a k3d k8s cluster.
 # This target uses k3d to start a k8s cluster  and runs the e2e tests
@@ -122,9 +123,9 @@ test/e2e/k3d-%:
 .PHONY: test/e2e/testrunner-eks
 test/e2e/testrunner-eks:
 	KUBECONFIG=$(TMPDIR)/$(CLUSTER_NAME)-eks.kubeconfig.yaml $(BINPATH)/hack/bin/kubectl create -f hack/eks-storageclass.yaml
-	bazel test --stamp //e2e/upgrades/...  --action_env=KUBECONFIG=$(TMPDIR)/$(CLUSTER_NAME)-eks.kubeconfig.yaml
-	bazel test --stamp //e2e/create/...  --action_env=KUBECONFIG=$(TMPDIR)/$(CLUSTER_NAME)-eks.kubeconfig.yaml
-	bazel test --stamp //e2e/decommission/...  --action_env=KUBECONFIG=$(TMPDIR)/$(CLUSTER_NAME)-eks.kubeconfig.yaml
+	bazel test --test_env=HOME --stamp //e2e/upgrades/...  --action_env=KUBECONFIG=$(TMPDIR)/$(CLUSTER_NAME)-eks.kubeconfig.yaml
+	bazel test --test_env=HOME --stamp //e2e/create/...  --action_env=KUBECONFIG=$(TMPDIR)/$(CLUSTER_NAME)-eks.kubeconfig.yaml
+	bazel test --test_env=HOME --stamp //e2e/decommission/...  --action_env=KUBECONFIG=$(TMPDIR)/$(CLUSTER_NAME)-eks.kubeconfig.yaml
 
 # Use this target to run e2e tests with a eks cluster.
 # This target uses kubetest2 to start a eks k8s cluster and runs the e2e tests
@@ -151,10 +152,10 @@ test/e2e/testrunner-gke:
 	# for openshift.  We need to move this to a different target
 	#bazel run --stamp --platforms=@io_bazel_rules_go//go/toolchain:linux_amd64 \
 	#	//manifests:install_operator.apply
-	bazel test --stamp //e2e/upgrades/...
-	bazel test --stamp //e2e/create/...
-	bazel test --stamp --test_arg=--pvc=true //e2e/pvcresize/...
-	bazel test --stamp //e2e/decommission/...
+	bazel test --test_env=HOME --stamp //e2e/upgrades/...
+	bazel test --test_env=HOME --stamp //e2e/create/...
+	bazel test --test_env=HOME --stamp --test_arg=--pvc=true //e2e/pvcresize/...
+	bazel test --test_env=HOME --stamp //e2e/decommission/...
 
 # Use this target to run e2e tests with a gke cluster.
 # This target uses kubetest2 to start a gke k8s cluster and runs the e2e tests
@@ -256,20 +257,17 @@ dev/update-crds:
 		output:crd:artifacts:config=config/crd/bases
 	@hack/boilerplaterize hack/boilerplate/boilerplate.yaml.txt config/**/*.yaml
 
+# MODULE.bazel has to match go.mod before gazelle can build. kazel maintains the all-srcs targets.
+KAZEL_VERSION=v0.2.2
 .PHONY: dev/syncbazel
 dev/syncbazel:
+	@bazel mod tidy
 	@bazel run //:gazelle -- fix -external=external -go_naming_convention go_default_library
-	@bazel run //hack/bin:kazel -- --cfg-path hack/build/.kazelcfg.json
+	@bazel run @io_bazel_rules_go//go -- run k8s.io/repo-infra/cmd/kazel@$(KAZEL_VERSION) --cfg-path hack/build/.kazelcfg.json
 
 .PHONY: dev/syncdeps
 dev/syncdeps:
 	@go mod tidy
-	@bazel run //:gazelle -- update-repos \
-		-from_file=go.mod \
-		-to_macro=hack/build/repos.bzl%_go_dependencies \
-		-build_file_generation=on \
-		-build_file_proto_mode=disable \
-		-prune
 	@make dev/syncbazel
 
 .PHONY: dev/up

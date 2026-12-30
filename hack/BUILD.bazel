@@ -1,6 +1,8 @@
 # gazelle:exclude verify_boilerplate_test.go
 
 load("@io_bazel_rules_go//go:def.bzl", "go_test")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 package(default_visibility = ["//visibility:public"])
 

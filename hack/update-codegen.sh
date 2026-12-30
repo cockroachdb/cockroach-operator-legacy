@@ -30,8 +30,8 @@ deepcopy_inputs=(
   apis/v1alpha1
 )
 
-go_sdk=$PWD/external/go_sdk
 go=$PWD/$1
+go_sdk=$(cd "$(dirname "$go")/.." && pwd)
 clientgen=$PWD/$2
 deepcopygen=$PWD/$3
 informergen=$PWD/$4

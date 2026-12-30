@@ -37,8 +37,6 @@ tmpfiles=$TEST_TMPDIR/files
   mkdir -p "$tmpfiles"
   rm -f bazel-*
   cp -aL "." "$tmpfiles"
-  # clean up 'external' directory copied from test runfiles
-  rm -rf "$tmpfiles"/external
   export BUILD_WORKSPACE_DIRECTORY=$tmpfiles
   mkdir -p "$TEST_TMPDIR/home" "$TEST_TMPDIR/gocache"
   export HOME=$(realpath "$TEST_TMPDIR/home")

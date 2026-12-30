@@ -26,7 +26,7 @@ if [[ -z "${TEST_WORKSPACE:-}" ]]; then
   exit 1
 fi
 
-FILES=(apis cmd config external go.mod go.sum hack pkg)
+FILES=(apis cmd config go.mod go.sum hack pkg)
 
 echo "Verifying generated CRD manifests are up-to-date..." >&2
 
@@ -69,8 +69,11 @@ run_diff() {
 }
 
 main() {
+  # absolute, because create_working_dir changes the directory
+  local controller_gen="${PWD}/${2}"
+
   create_working_dir
-  generate_crds "${2}"
+  generate_crds "${controller_gen}"
   run_diff
 }
 

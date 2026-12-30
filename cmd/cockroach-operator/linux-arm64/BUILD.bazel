@@ -1,5 +1,5 @@
-load("@rules_pkg//:pkg.bzl", "pkg_tar")
 load("@io_bazel_rules_go//go:def.bzl", "go_binary")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 
 genrule(
     name = "fetch_linux_arm64_crdb_container",
@@ -9,6 +9,7 @@ genrule(
     visibility = ["//visibility:public"],
 )
 
+# keep: gazelle deletes go_binary rules in directories without Go files
 go_binary(
     name = "cockroach-operator-linux-arm64",
     out = "cockroach-operator",
@@ -21,6 +22,7 @@ go_binary(
 pkg_tar(
     name = "cockroach-linux-arm64-tar",
     srcs = [":fetch_linux_arm64_crdb_container"],
+    extension = "tar.gz",
     mode = "0755",
     package_dir = "/usr/local/bin",
     visibility = ["//visibility:public"],
