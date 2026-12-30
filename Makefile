@@ -143,6 +143,9 @@ test/e2e/eks:
 # This target also installs the operator in the default namespace
 # you may need to overrirde the DOCKER_IMAGE_REPOSITORY to match
 # the GKEs project repo.
+# Deleting the cluster leaves the tests' persistent disks behind, so after the
+# tests, whether they pass or fail, e2e/cleanup deletes the test namespaces and
+# waits for their disks to be deleted.
 .PHONY: test/e2e/testrunner-gke
 test/e2e/testrunner-gke:
 	bazel run //hack/k8s:k8s -- -type gke
@@ -152,9 +155,10 @@ test/e2e/testrunner-gke:
 	# for openshift.  We need to move this to a different target
 	#bazel run --stamp --platforms=@io_bazel_rules_go//go/toolchain:linux_amd64 \
 	#	//manifests:install_operator.apply
-	bazel test --test_env=HOME --stamp //e2e/upgrades/...
-	bazel test --test_env=HOME --stamp //e2e/create/...
-	bazel test --test_env=HOME --stamp --test_arg=--pvc=true //e2e/pvcresize/...
+	trap 'bazel run //e2e/cleanup || exit 1' EXIT; \
+	bazel test --test_env=HOME --stamp //e2e/upgrades/... && \
+	bazel test --test_env=HOME --stamp //e2e/create/... && \
+	bazel test --test_env=HOME --stamp --test_arg=--pvc=true //e2e/pvcresize/... && \
 	bazel test --test_env=HOME --stamp //e2e/decommission/...
 
 # Use this target to run e2e tests with a gke cluster.
