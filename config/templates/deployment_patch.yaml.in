@@ -45,9 +45,16 @@ spec:
                 version is stable or alpha/beta/rc. We publish only stable
                 versions to RedHat Connect.
                 The `underscore` template function replaces all dots with underscores.
+                Versions without a Red Hat image are deleted here. Otherwise, the
+                OpenShift bundles would get the Docker Hub image from
+                config/manager/patches/image.yaml.
             */}}
             - name: RELATED_IMAGE_COCKROACH_{{ underscore .Tag }}
+{{- if .RedhatImage }}
               value: {{ .RedhatImage }}
+{{- else }}
+              $patch: delete
+{{- end }}
 {{- end }}
             - name: RELATED_IMAGE_COCKROACH_OPERATOR
               value: RH_COCKROACH_OP_IMAGE_PLACEHOLDER

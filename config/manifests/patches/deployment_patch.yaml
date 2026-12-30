@@ -47,10 +47,14 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:7bd75aa918355e77cd671c3e11ee807861378e96245245f4fdf243cba5749f9a
             - name: RELATED_IMAGE_COCKROACH_v22_1_5
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:a4f932c3e9ff3aeb70ba1f7a92aa4642bd14cbb7d37d04ff750ed517b916cdb9
+            - name: RELATED_IMAGE_COCKROACH_v22_1_6
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v22_1_7
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:da367cf0ac52045002e1c186f8e6964267ad87d5c25f9e72fd2c9b9a98a32702
             - name: RELATED_IMAGE_COCKROACH_v22_1_8
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:f6bb15b36d64eebb6e4c1db5a5466e108b271d53383c58e0b6c78cec214756a9
+            - name: RELATED_IMAGE_COCKROACH_v22_1_9
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v22_1_10
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:ec6eb7c28c213cc83b2d7919cd87988f9a07f12276eb7351d0915f1567a5b095
             - name: RELATED_IMAGE_COCKROACH_v22_1_11
@@ -69,6 +73,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:363d8feb560324a848c5771edd224dc19020013af7641979ee81ae8ee536d7e3
             - name: RELATED_IMAGE_COCKROACH_v22_1_20
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:9c85c25d5392817d17b68714dca6195ad53255d43e9c65b021d75b12d97e0579
+            - name: RELATED_IMAGE_COCKROACH_v22_1_21
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v22_1_22
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:1a3ac544d87a9d8e7c92897c4c23f803753c7ab31467db91b5c51244afc2c6be
             - name: RELATED_IMAGE_COCKROACH_v22_2_0
@@ -93,8 +99,12 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:9ab968e4ca62f23bf9848e5475ef4076df7318a8560f63d5b2090a32af6fe4e2
             - name: RELATED_IMAGE_COCKROACH_v22_2_10
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:818f592c50d4ed5599faa053344f7ecd963003352f1faa3b72dc0f5e00a0e78b
+            - name: RELATED_IMAGE_COCKROACH_v22_2_11
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v22_2_12
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:2a128b570352a5a7f82b27353f9b774caccce83e0e7bb2673e4802d96ad0bd51
+            - name: RELATED_IMAGE_COCKROACH_v22_2_13
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v22_2_14
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:f05824bb8eaa5a93e54059449eaa236dd83d729049ad00065ef3242f5f74c91e
             - name: RELATED_IMAGE_COCKROACH_v22_2_15
@@ -143,6 +153,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:fe4a40006d1e8439423de1417cc9bc55716d790b882485074bb2a5ec68d7d1ad
             - name: RELATED_IMAGE_COCKROACH_v23_1_17
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:44a0f40a6c46ba08297b482f3d96defe87b181c944803e5381c9acc42cabf97f
+            - name: RELATED_IMAGE_COCKROACH_v23_1_18
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v23_1_19
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:f438fbbf9c87ca0d54c170e2c5105b1e265182e1c2ede48adea370e2be9dc895
             - name: RELATED_IMAGE_COCKROACH_v23_1_20
@@ -175,6 +187,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:1304d7f871a95c8b087bad1b548217562792edc66c8fe07c621e05242b8cd53e
             - name: RELATED_IMAGE_COCKROACH_v23_2_3
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:8443c15eb1653dd9e5ec7aad54d4b8b092d41a0977e42b76e372e5e21280746e
+            - name: RELATED_IMAGE_COCKROACH_v23_2_4
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v23_2_5
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:4635550222775fc75737be5e5c0359303e3a23c4d1e1c296d7408cd15ad94aad
             - name: RELATED_IMAGE_COCKROACH_v23_2_6
@@ -201,6 +215,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:cf7d3bea47638b763b312c7c11ca034a7ac62d993d75a13edceec74799b97e52
             - name: RELATED_IMAGE_COCKROACH_v23_2_17
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:b77b80eed7ce149d2a3f228e5f188e76d73f32bc50ecde20bba9cfa7bdc4714c
+            - name: RELATED_IMAGE_COCKROACH_v23_2_18
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v23_2_19
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:1558a1f5eab79f1a8c6c85d81740cc539dc23025ea457c0019d93a72dc05d57a
             - name: RELATED_IMAGE_COCKROACH_v23_2_20
@@ -217,10 +233,14 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:0754f7901feea9017bc5041cb91b7ac1cdbca10c2064f37c3648a2c395f24f83
             - name: RELATED_IMAGE_COCKROACH_v23_2_26
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:02e1ef01a023da0eee653f63b314786fd66a78d184a97a314422f6f9c3ef8e7e
+            - name: RELATED_IMAGE_COCKROACH_v23_2_27
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v23_2_28
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:f21ae17c42f09f890d1de31809434c00ca2c3f2095e02f6de8d099ba640dacab
             - name: RELATED_IMAGE_COCKROACH_v23_2_29
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:498170e26a8db40809593773642e080492a3c57f100ca129b98d6b09f1312bfe
+            - name: RELATED_IMAGE_COCKROACH_v23_2_30
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v23_2_31
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:2cde476f8b90bc3f1429be4b4969ccb0240d6cf13efa3979dec68391e9f9c07e
             - name: RELATED_IMAGE_COCKROACH_v24_1_0
@@ -241,6 +261,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:468b0a40a33be1dd5a2a89ce745d7e9012bc7371f2f01cc0f8f12c0ac887db43
             - name: RELATED_IMAGE_COCKROACH_v24_1_8
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:1f6b1ec92251397dbcf7ed4a82f1f05619d64676aae2717f4eff1c33e4c2c27a
+            - name: RELATED_IMAGE_COCKROACH_v24_1_9
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_1_10
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:743cda1eda6e273c798e3405a9a97e07dd6aa5ad4d5a52789be3b0f39a32a039
             - name: RELATED_IMAGE_COCKROACH_v24_1_11
@@ -255,12 +277,16 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:85a0e085901c2a73192556d5d70795d4b66cbcfe01d24c73b6fe6db8d5f2e5ca
             - name: RELATED_IMAGE_COCKROACH_v24_1_16
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:8fc8de4f3671a73f9aa747e5b23ec973d192fff6f2869c38985cd656063c1e3d
+            - name: RELATED_IMAGE_COCKROACH_v24_1_17
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_1_18
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:8f1f2fd1aca914a1ef007117c85ac944055bbfb873a468a7374d239ef20b065e
             - name: RELATED_IMAGE_COCKROACH_v24_1_19
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:68fe64fe3e112288ccfc2a7dffd69b9b2786a5da3d3bdedd6addf41659d460c9
             - name: RELATED_IMAGE_COCKROACH_v24_1_20
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:1a6e2fe24ad52913e2160f85b9fe665a4e4c4d79b164b4b899f69dd9d92f999e
+            - name: RELATED_IMAGE_COCKROACH_v24_1_21
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_1_22
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:a48f1ac11fd4fd1d2d5ae5744470389f889343882098b2cd9b205d94c3fafa16
             - name: RELATED_IMAGE_COCKROACH_v24_1_23
@@ -277,6 +303,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:e91aeb2c137915bb9a296eae923eeab857637f1394260d7f4f91ca45b3c7997d
             - name: RELATED_IMAGE_COCKROACH_v24_1_29
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:92febe5ddca3863fa3df9f5c82e49ec7161ed3098f6629ca5267da718c01cc4c
+            - name: RELATED_IMAGE_COCKROACH_v24_1_30
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_1_31
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:0918d389abe3a19e73abb3961edf308ec4568712a7f6a6b41bfe343c9a899625
             - name: RELATED_IMAGE_COCKROACH_v24_1_32
@@ -299,6 +327,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:d4f753151af4c3d3f5a1df9014461316249a6d0621b8fba5c4430307b3355251
             - name: RELATED_IMAGE_COCKROACH_v24_2_6
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:5d6901b6b6fd6594d42bfc1842d050c7cffcb0867a5591a67469f0f860b1f21b
+            - name: RELATED_IMAGE_COCKROACH_v24_2_7
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_2_8
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:db07461824e73410456ef540b0bce3c7fe550aa67a73d6174300ca74b8f75276
             - name: RELATED_IMAGE_COCKROACH_v24_2_9
@@ -309,6 +339,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:b06bd7f3802e8fa2af14bb0b07804cad4cc0fbbc97da18d09a9106bf074ed6d8
             - name: RELATED_IMAGE_COCKROACH_v24_3_1
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:740ba10f1ef0a6c5fa6ad31ab18855fc75f8e024ce4c23b0676c5a9c5b62cd75
+            - name: RELATED_IMAGE_COCKROACH_v24_3_2
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_3_3
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:f045fe5037d44aab1a0b2209241b3931ec7cb9897cb3c6a96a9f8d5280e55dd2
             - name: RELATED_IMAGE_COCKROACH_v24_3_4
@@ -329,8 +361,12 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:742a6f69a3a209a7080a1e911fd96467d2a91aacb3f91d6be80a6a6e2e54b2ae
             - name: RELATED_IMAGE_COCKROACH_v24_3_12
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:9f42e929f2cc7e9b6d24dd61e19c5d93dcfeabd34b9c8b935afbe78577efb18b
+            - name: RELATED_IMAGE_COCKROACH_v24_3_13
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_3_14
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:a59cafff8d4ff2c62204ece15880117011c30978823c232902c7182d747ec827
+            - name: RELATED_IMAGE_COCKROACH_v24_3_15
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_3_16
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:90b14d2c9e36932f5cdb0044d3d27c8cad8f4bfd05808dc04c2eaf1fef010974
             - name: RELATED_IMAGE_COCKROACH_v24_3_17
@@ -345,6 +381,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:b6c59ddecd9ac2c97663806033bd699a82559507c0c368b1d129bde0403bd088
             - name: RELATED_IMAGE_COCKROACH_v24_3_22
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:e63df0342f7570179a53754196d297105ec80b667d5125ad2fa4e7a56c1699c7
+            - name: RELATED_IMAGE_COCKROACH_v24_3_23
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v24_3_24
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:19f6fcf43bc3817a46d7990dc64fc9904e57af824e9149f34df6ddaabed9f55b
             - name: RELATED_IMAGE_COCKROACH_v24_3_25
@@ -417,6 +455,8 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:33370557f65035b46e0e42bcea79905aeff96951ab454012aaa5559a8edd4fd9
             - name: RELATED_IMAGE_COCKROACH_v25_2_8
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:e54f78d844efd4082757cd4e3c6ea458b5418b157034d990a0a8d904eb423c02
+            - name: RELATED_IMAGE_COCKROACH_v25_2_9
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v25_2_10
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:51a717edb6cb122b933d30bbddda8e65dd6312f521ccacacf4b014437d3128b9
             - name: RELATED_IMAGE_COCKROACH_v25_2_11
@@ -473,10 +513,14 @@ spec:
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:5f758b398f1d1807fbdf67833472459c3016d1759824ad4582b635c820774588
             - name: RELATED_IMAGE_COCKROACH_v25_3_4
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:1cea4c986232b08180ce3ae620774901510c45d762aaa32e875a0b0dcc27f836
+            - name: RELATED_IMAGE_COCKROACH_v25_3_5
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v25_3_6
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:456e6562fb23cd6fab563aba396215777f062c725de6f0e1f8d9db722ae16791
             - name: RELATED_IMAGE_COCKROACH_v25_3_7
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:12e0a0697e07a84334cd0339d37c9c8c620ba2e58320f7d8e1ce4c4fe6a36f56
+            - name: RELATED_IMAGE_COCKROACH_v25_4_0
+              $patch: delete
             - name: RELATED_IMAGE_COCKROACH_v25_4_1
               value: registry.connect.redhat.com/cockroachdb/cockroach@sha256:513010c88566e851b51012047174f9bde41a53e1be8b0712f8452d316d001611
             - name: RELATED_IMAGE_COCKROACH_v25_4_2

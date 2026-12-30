@@ -38,10 +38,14 @@ spec:
               value: cockroachdb/cockroach:v22.1.4
             - name: RELATED_IMAGE_COCKROACH_v22_1_5
               value: cockroachdb/cockroach:v22.1.5
+            - name: RELATED_IMAGE_COCKROACH_v22_1_6
+              value: cockroachdb/cockroach:v22.1.6
             - name: RELATED_IMAGE_COCKROACH_v22_1_7
               value: cockroachdb/cockroach:v22.1.7
             - name: RELATED_IMAGE_COCKROACH_v22_1_8
               value: cockroachdb/cockroach:v22.1.8
+            - name: RELATED_IMAGE_COCKROACH_v22_1_9
+              value: cockroachdb/cockroach:v22.1.9
             - name: RELATED_IMAGE_COCKROACH_v22_1_10
               value: cockroachdb/cockroach:v22.1.10
             - name: RELATED_IMAGE_COCKROACH_v22_1_11
@@ -60,6 +64,8 @@ spec:
               value: cockroachdb/cockroach:v22.1.18
             - name: RELATED_IMAGE_COCKROACH_v22_1_20
               value: cockroachdb/cockroach:v22.1.20
+            - name: RELATED_IMAGE_COCKROACH_v22_1_21
+              value: cockroachdb/cockroach:v22.1.21
             - name: RELATED_IMAGE_COCKROACH_v22_1_22
               value: cockroachdb/cockroach:v22.1.22
             - name: RELATED_IMAGE_COCKROACH_v22_2_0
@@ -84,8 +90,12 @@ spec:
               value: cockroachdb/cockroach:v22.2.9
             - name: RELATED_IMAGE_COCKROACH_v22_2_10
               value: cockroachdb/cockroach:v22.2.10
+            - name: RELATED_IMAGE_COCKROACH_v22_2_11
+              value: cockroachdb/cockroach:v22.2.11
             - name: RELATED_IMAGE_COCKROACH_v22_2_12
               value: cockroachdb/cockroach:v22.2.12
+            - name: RELATED_IMAGE_COCKROACH_v22_2_13
+              value: cockroachdb/cockroach:v22.2.13
             - name: RELATED_IMAGE_COCKROACH_v22_2_14
               value: cockroachdb/cockroach:v22.2.14
             - name: RELATED_IMAGE_COCKROACH_v22_2_15
@@ -134,6 +144,8 @@ spec:
               value: cockroachdb/cockroach:v23.1.16
             - name: RELATED_IMAGE_COCKROACH_v23_1_17
               value: cockroachdb/cockroach:v23.1.17
+            - name: RELATED_IMAGE_COCKROACH_v23_1_18
+              value: cockroachdb/cockroach:v23.1.18
             - name: RELATED_IMAGE_COCKROACH_v23_1_19
               value: cockroachdb/cockroach:v23.1.19
             - name: RELATED_IMAGE_COCKROACH_v23_1_20
@@ -166,6 +178,8 @@ spec:
               value: cockroachdb/cockroach:v23.2.2
             - name: RELATED_IMAGE_COCKROACH_v23_2_3
               value: cockroachdb/cockroach:v23.2.3
+            - name: RELATED_IMAGE_COCKROACH_v23_2_4
+              value: cockroachdb/cockroach:v23.2.4
             - name: RELATED_IMAGE_COCKROACH_v23_2_5
               value: cockroachdb/cockroach:v23.2.5
             - name: RELATED_IMAGE_COCKROACH_v23_2_6
@@ -192,6 +206,8 @@ spec:
               value: cockroachdb/cockroach:v23.2.16
             - name: RELATED_IMAGE_COCKROACH_v23_2_17
               value: cockroachdb/cockroach:v23.2.17
+            - name: RELATED_IMAGE_COCKROACH_v23_2_18
+              value: cockroachdb/cockroach:v23.2.18
             - name: RELATED_IMAGE_COCKROACH_v23_2_19
               value: cockroachdb/cockroach:v23.2.19
             - name: RELATED_IMAGE_COCKROACH_v23_2_20
@@ -208,10 +224,14 @@ spec:
               value: cockroachdb/cockroach:v23.2.25
             - name: RELATED_IMAGE_COCKROACH_v23_2_26
               value: cockroachdb/cockroach:v23.2.26
+            - name: RELATED_IMAGE_COCKROACH_v23_2_27
+              value: cockroachdb/cockroach:v23.2.27
             - name: RELATED_IMAGE_COCKROACH_v23_2_28
               value: cockroachdb/cockroach:v23.2.28
             - name: RELATED_IMAGE_COCKROACH_v23_2_29
               value: cockroachdb/cockroach:v23.2.29
+            - name: RELATED_IMAGE_COCKROACH_v23_2_30
+              value: cockroachdb/cockroach:v23.2.30
             - name: RELATED_IMAGE_COCKROACH_v23_2_31
               value: cockroachdb/cockroach:v23.2.31
             - name: RELATED_IMAGE_COCKROACH_v24_1_0
@@ -232,6 +252,8 @@ spec:
               value: cockroachdb/cockroach:v24.1.7
             - name: RELATED_IMAGE_COCKROACH_v24_1_8
               value: cockroachdb/cockroach:v24.1.8
+            - name: RELATED_IMAGE_COCKROACH_v24_1_9
+              value: cockroachdb/cockroach:v24.1.9
             - name: RELATED_IMAGE_COCKROACH_v24_1_10
               value: cockroachdb/cockroach:v24.1.10
             - name: RELATED_IMAGE_COCKROACH_v24_1_11
@@ -246,12 +268,16 @@ spec:
               value: cockroachdb/cockroach:v24.1.15
             - name: RELATED_IMAGE_COCKROACH_v24_1_16
               value: cockroachdb/cockroach:v24.1.16
+            - name: RELATED_IMAGE_COCKROACH_v24_1_17
+              value: cockroachdb/cockroach:v24.1.17
             - name: RELATED_IMAGE_COCKROACH_v24_1_18
               value: cockroachdb/cockroach:v24.1.18
             - name: RELATED_IMAGE_COCKROACH_v24_1_19
               value: cockroachdb/cockroach:v24.1.19
             - name: RELATED_IMAGE_COCKROACH_v24_1_20
               value: cockroachdb/cockroach:v24.1.20
+            - name: RELATED_IMAGE_COCKROACH_v24_1_21
+              value: cockroachdb/cockroach:v24.1.21
             - name: RELATED_IMAGE_COCKROACH_v24_1_22
               value: cockroachdb/cockroach:v24.1.22
             - name: RELATED_IMAGE_COCKROACH_v24_1_23
@@ -268,6 +294,8 @@ spec:
               value: cockroachdb/cockroach:v24.1.28
             - name: RELATED_IMAGE_COCKROACH_v24_1_29
               value: cockroachdb/cockroach:v24.1.29
+            - name: RELATED_IMAGE_COCKROACH_v24_1_30
+              value: cockroachdb/cockroach:v24.1.30
             - name: RELATED_IMAGE_COCKROACH_v24_1_31
               value: cockroachdb/cockroach:v24.1.31
             - name: RELATED_IMAGE_COCKROACH_v24_1_32
@@ -290,6 +318,8 @@ spec:
               value: cockroachdb/cockroach:v24.2.5
             - name: RELATED_IMAGE_COCKROACH_v24_2_6
               value: cockroachdb/cockroach:v24.2.6
+            - name: RELATED_IMAGE_COCKROACH_v24_2_7
+              value: cockroachdb/cockroach:v24.2.7
             - name: RELATED_IMAGE_COCKROACH_v24_2_8
               value: cockroachdb/cockroach:v24.2.8
             - name: RELATED_IMAGE_COCKROACH_v24_2_9
@@ -300,6 +330,8 @@ spec:
               value: cockroachdb/cockroach:v24.3.0
             - name: RELATED_IMAGE_COCKROACH_v24_3_1
               value: cockroachdb/cockroach:v24.3.1
+            - name: RELATED_IMAGE_COCKROACH_v24_3_2
+              value: cockroachdb/cockroach:v24.3.2
             - name: RELATED_IMAGE_COCKROACH_v24_3_3
               value: cockroachdb/cockroach:v24.3.3
             - name: RELATED_IMAGE_COCKROACH_v24_3_4
@@ -320,8 +352,12 @@ spec:
               value: cockroachdb/cockroach:v24.3.11
             - name: RELATED_IMAGE_COCKROACH_v24_3_12
               value: cockroachdb/cockroach:v24.3.12
+            - name: RELATED_IMAGE_COCKROACH_v24_3_13
+              value: cockroachdb/cockroach:v24.3.13
             - name: RELATED_IMAGE_COCKROACH_v24_3_14
               value: cockroachdb/cockroach:v24.3.14
+            - name: RELATED_IMAGE_COCKROACH_v24_3_15
+              value: cockroachdb/cockroach:v24.3.15
             - name: RELATED_IMAGE_COCKROACH_v24_3_16
               value: cockroachdb/cockroach:v24.3.16
             - name: RELATED_IMAGE_COCKROACH_v24_3_17
@@ -336,6 +372,8 @@ spec:
               value: cockroachdb/cockroach:v24.3.21
             - name: RELATED_IMAGE_COCKROACH_v24_3_22
               value: cockroachdb/cockroach:v24.3.22
+            - name: RELATED_IMAGE_COCKROACH_v24_3_23
+              value: cockroachdb/cockroach:v24.3.23
             - name: RELATED_IMAGE_COCKROACH_v24_3_24
               value: cockroachdb/cockroach:v24.3.24
             - name: RELATED_IMAGE_COCKROACH_v24_3_25
@@ -408,6 +446,8 @@ spec:
               value: cockroachdb/cockroach:v25.2.7
             - name: RELATED_IMAGE_COCKROACH_v25_2_8
               value: cockroachdb/cockroach:v25.2.8
+            - name: RELATED_IMAGE_COCKROACH_v25_2_9
+              value: cockroachdb/cockroach:v25.2.9
             - name: RELATED_IMAGE_COCKROACH_v25_2_10
               value: cockroachdb/cockroach:v25.2.10
             - name: RELATED_IMAGE_COCKROACH_v25_2_11
@@ -464,10 +504,14 @@ spec:
               value: cockroachdb/cockroach:v25.3.3
             - name: RELATED_IMAGE_COCKROACH_v25_3_4
               value: cockroachdb/cockroach:v25.3.4
+            - name: RELATED_IMAGE_COCKROACH_v25_3_5
+              value: cockroachdb/cockroach:v25.3.5
             - name: RELATED_IMAGE_COCKROACH_v25_3_6
               value: cockroachdb/cockroach:v25.3.6
             - name: RELATED_IMAGE_COCKROACH_v25_3_7
               value: cockroachdb/cockroach:v25.3.7
+            - name: RELATED_IMAGE_COCKROACH_v25_4_0
+              value: cockroachdb/cockroach:v25.4.0
             - name: RELATED_IMAGE_COCKROACH_v25_4_1
               value: cockroachdb/cockroach:v25.4.1
             - name: RELATED_IMAGE_COCKROACH_v25_4_2

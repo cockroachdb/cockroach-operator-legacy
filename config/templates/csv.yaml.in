@@ -200,8 +200,10 @@ spec:
     name: Cockroach Labs
   relatedImages:
 {{- range .CrdbVersions}}
+{{- if .RedhatImage }}
   - image: {{ .RedhatImage }}
     name: RELATED_IMAGE_COCKROACH_{{ underscore .Tag }}
+{{- end }}
 {{- end }}
   - image: RH_COCKROACH_OP_IMAGE_PLACEHOLDER
     name: RELATED_IMAGE_COCKROACH_OPERATOR

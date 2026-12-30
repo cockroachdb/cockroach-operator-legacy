@@ -55,19 +55,22 @@ const (
 # manifests.
 # Please update this file when CockroachDB releases new versions.
 #
+# A version without a redhatImage has no published image in Red Hat's catalog. The
+# OpenShift bundles leave it out.
+#
 # Generated. DO NOT EDIT. This file is created via make release/gen-templates
 
 `
+
+	// The catalog has a separate image per architecture under the same tag. The
+	// certified operator image is amd64 only, so its database images are too.
+	redhatArch = "amd64"
 
 	// TODO(rail): we may need to add pagination handling in case we pass 500 versions
 	// Use anonymous API to get the list of published images from the RedHat Catalog.
 	reqPath = "/api/containers/v1/repositories/registry/registry.connect.redhat.com/" +
 		"repository/cockroachdb/cockroach/images?filter=architecture==" + redhatArch +
 		"&include=data.architecture,data.docker_image_digest,data.repositories&page_size=500&page=0"
-
-	// The catalog has a separate image per architecture under the same tag. The
-	// certified operator image is amd64 only, so its database images are too.
-	redhatArch = "amd64"
 )
 
 var (
@@ -75,8 +78,11 @@ var (
 	// be included in the results.
 	invalidVersions = regexp.MustCompile("^v19|^v21.1.8$|latest|ubi$")
 
-	// semVerRegex defines a Regexp for ensuring a valid (non-prerelease) version.
-	semVerRegex = regexp.MustCompile(`v?([0-9]+)(\.[0-9]+)?(\.[0-9]+)?$`)
+	// versionRegex matches plain vX.Y.Z versions, so no prereleases.
+	versionRegex = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
+
+	// ReleasesURL lists all CockroachDB releases, except those only available in Cloud.
+	ReleasesURL = "https://binaries.cockroachdb.com/releases/v1/releases.json"
 
 	DockerRegistryTagsURL = fmt.Sprintf("https://registry-1.docker.io/v2/%s/%s/tags/list",
 		cockroachDBRegistry, cockroachDBImage)
@@ -86,7 +92,7 @@ var (
 
 func main() {
 	allowRemovals := flag.Bool("allow-removals", false,
-		"allow versions in the existing crdb-versions.yaml to be removed")
+		"allow versions in the existing crdb-versions.yaml, or their Red Hat images, to be removed")
 	flag.Parse()
 
 	path := filepath.Join(os.Getenv("BUILD_WORKSPACE_DIRECTORY"), versionsFile)
@@ -106,13 +112,16 @@ func UpdateVersionsFile(path, baseURL string, allowRemovals bool) error {
 		return err
 	}
 
-	updated, err := GenerateCrdbVersions(baseURL)
+	updated, err := GenerateCrdbVersions(baseURL, tagsOf(existing))
 	if err != nil {
 		return err
 	}
 
 	if !allowRemovals {
 		if err := ValidateNoVersionRemovals(tagsOf(existing), tagsOf(updated)); err != nil {
+			return err
+		}
+		if err := validateNoRedHatImageRemovals(existing, updated); err != nil {
 			return err
 		}
 	}
@@ -149,12 +158,17 @@ func readExistingVersions(path string) (*yamlOutput, error) {
 	return &existing, nil
 }
 
-// GenerateCrdbVersions fetches all published versions of CRDB from the RedHat
-// connect registry, keeping only tags that are also published to the
-// cockroachdb/cockroach Docker Hub repository, and returns them sorted by
-// version.
-func GenerateCrdbVersions(baseURL string) (*yamlOutput, error) {
+// GenerateCrdbVersions returns the released CRDB versions that are on Docker Hub, sorted
+// by version. Red Hat images are added where Red Hat's catalog has one.
+//
+// existingTags are kept even if they were withdrawn, because clusters may run them.
+func GenerateCrdbVersions(baseURL string, existingTags []string) (*yamlOutput, error) {
 	client := &http.Client{Timeout: httpTimeoutSecs * time.Second}
+	released, err := fetchReleasedVersions(client)
+	if err != nil {
+		return nil, err
+	}
+
 	resp, err := fetchAPIResponse(client, fmt.Sprintf("%s%s", baseURL, reqPath))
 	if err != nil {
 		return nil, err
@@ -165,7 +179,33 @@ func GenerateCrdbVersions(baseURL string) (*yamlOutput, error) {
 		return nil, err
 	}
 
-	return generateOutput(resp, dockerHubTags), nil
+	return generateOutput(append(released, existingTags...), redHatImages(resp), dockerHubTags), nil
+}
+
+// fetchReleasedVersions returns the production releases that aren't withdrawn.
+func fetchReleasedVersions(client *http.Client) ([]string, error) {
+	r, err := getWithRetry(client, ReleasesURL, nil)
+	if err != nil {
+		return nil, errors.Wrap(err, "fetching CRDB releases")
+	}
+	defer r.Body.Close()
+
+	var resp releasesResponse
+	if err := json.NewDecoder(r.Body).Decode(&resp); err != nil {
+		return nil, errors.Wrap(err, "decoding CRDB releases")
+	}
+
+	var versions []string
+	for _, release := range resp.Releases {
+		if release.Kind == "production" && !release.Withdrawn && isValid(release.Version) {
+			versions = append(versions, release.Version)
+		}
+	}
+	// Fail if the format changes, or it would look like there are no new releases.
+	if len(versions) == 0 {
+		return nil, errors.Errorf("no usable CRDB releases in %s", ReleasesURL)
+	}
+	return versions, nil
 }
 
 func fetchAPIResponse(client *http.Client, url string) (*apiResponse, error) {
@@ -366,26 +406,41 @@ func capBackoff(d time.Duration) time.Duration {
 	return d
 }
 
-func generateOutput(resp *apiResponse, dockerHubTags map[string]bool) *yamlOutput {
-	output := new(yamlOutput)
-	usedTags := make(map[string]bool)
+// redHatImages maps each tag to its published image in Red Hat's catalog.
+func redHatImages(resp *apiResponse) map[string]string {
+	images := make(map[string]string)
 	for _, data := range resp.Data {
 		if data.Architecture != redhatArch {
 			continue
 		}
 		for _, r := range data.Repos {
+			if !r.Published {
+				continue
+			}
 			for _, tag := range r.Tags {
-				if !isValid(tag.Name) || usedTags[tag.Name] || !dockerHubTags[tag.Name] {
-					continue
+				// Some tags are listed twice. Keep the first one.
+				if _, ok := images[tag.Name]; !ok {
+					images[tag.Name] = fmt.Sprintf("%s@%s", repo, data.Digest)
 				}
-				usedTags[tag.Name] = true
-				output.CrdbVersions = append(output.CrdbVersions, version{
-					Image:       fmt.Sprintf("%s/%s:%s", cockroachDBRegistry, cockroachDBImage, tag.Name),
-					RedhatImage: fmt.Sprintf("%s@%s", repo, data.Digest),
-					Tag:         tag.Name,
-				})
 			}
 		}
+	}
+	return images
+}
+
+func generateOutput(tags []string, redHatImages map[string]string, dockerHubTags map[string]bool) *yamlOutput {
+	output := new(yamlOutput)
+	usedTags := make(map[string]bool)
+	for _, tag := range tags {
+		if !isValid(tag) || usedTags[tag] || !dockerHubTags[tag] {
+			continue
+		}
+		usedTags[tag] = true
+		output.CrdbVersions = append(output.CrdbVersions, version{
+			Image:       fmt.Sprintf("%s/%s:%s", cockroachDBRegistry, cockroachDBImage, tag),
+			RedhatImage: redHatImages[tag],
+			Tag:         tag,
+		})
 	}
 
 	// ensure results are sorted properly by version
@@ -404,7 +459,7 @@ func isValid(tag string) bool {
 		return false
 	}
 
-	return semVerRegex.MatchString(tag)
+	return versionRegex.MatchString(tag)
 }
 
 // tagsOf extracts the version tags from a set of generated versions.
@@ -439,6 +494,37 @@ func ValidateNoVersionRemovals(existing, updated []string) error {
 		strings.Join(removed, ", "))
 }
 
+// validateNoRedHatImageRemovals returns an error if a listed version would lose its Red
+// Hat image, because the OpenShift bundles would then drop it.
+func validateNoRedHatImageRemovals(existing, updated *yamlOutput) error {
+	withoutImage := make(map[string]bool)
+	for _, v := range updated.CrdbVersions {
+		withoutImage[v.Tag] = v.RedhatImage == ""
+	}
+
+	var removed []string
+	for _, v := range existing.CrdbVersions {
+		if v.RedhatImage != "" && withoutImage[v.Tag] {
+			removed = append(removed, v.Tag)
+		}
+	}
+	if len(removed) == 0 {
+		return nil
+	}
+
+	return errors.Errorf("refusing to remove the Red Hat images of existing CRDB versions: %s; rerun with CRDB_VERSION_UPDATE_ARGS=-allow-removals for an intentional removal",
+		strings.Join(removed, ", "))
+}
+
+// releasesResponse has the fields we need from releases.json.
+type releasesResponse struct {
+	Releases []struct {
+		Version   string `json:"version"`
+		Kind      string `json:"kind"`
+		Withdrawn bool   `json:"withdrawn"`
+	} `json:"releases"`
+}
+
 // apiResponse encapsulates the response from the RH Catalog API.
 type apiResponse struct {
 	Data []struct {
@@ -446,7 +532,8 @@ type apiResponse struct {
 		// Digest is used for digest pinning in OLM bundles (e.g. sha256@<sha>).
 		Digest string `json:"docker_image_digest"`
 		Repos  []struct {
-			Tags []struct {
+			Published bool `json:"published"`
+			Tags      []struct {
 				// The image tag including the `v` prefix
 				Name string `json:"name"`
 			}
@@ -460,6 +547,6 @@ type yamlOutput struct {
 
 type version struct {
 	Image       string `yaml:"image"`
-	RedhatImage string `yaml:"redhatImage"`
+	RedhatImage string `yaml:"redhatImage,omitempty"`
 	Tag         string `yaml:"tag"`
 }

@@ -21,6 +21,7 @@ limitations under the License.
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -51,7 +52,8 @@ type crdbVersions struct {
 }
 
 type crdbVersion struct {
-	Image       string `yaml:"image"`
+	Image string `yaml:"image"`
+	// RedhatImage is empty if Red Hat doesn't have an image for this version.
 	RedhatImage string `yaml:"redhatImage"`
 	Tag         string `yaml:"tag"`
 }
@@ -59,6 +61,8 @@ type crdbVersion struct {
 type templateData struct {
 	CrdbVersions            []crdbVersion
 	LatestStableCrdbVersion string
+	// LatestRedHatCrdbVersion is the latest version we can use in the OpenShift bundles.
+	LatestRedHatCrdbVersion string
 	OperatorImage           string
 	OperatorVersion         string
 	GeneratedWarning        string
@@ -150,6 +154,15 @@ func generateTemplateData(crdbVersions []crdbVersion, operatorVersion, operatorI
 
 	latestStable := crdbVersions[len(crdbVersions)-1].Tag
 	data.LatestStableCrdbVersion = latestStable
+
+	for _, v := range crdbVersions {
+		if v.RedhatImage != "" {
+			data.LatestRedHatCrdbVersion = v.Tag
+		}
+	}
+	if data.LatestRedHatCrdbVersion == "" {
+		return templateData{}, errors.New("no CockroachDB version has a Red Hat image")
+	}
 	return data, nil
 }
 
