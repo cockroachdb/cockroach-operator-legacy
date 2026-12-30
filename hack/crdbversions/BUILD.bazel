@@ -31,6 +31,12 @@ filegroup(
 go_test(
     name = "go_default_test",
     srcs = ["main_test.go"],
+    data = ["//config:all-srcs"],
     embed = [":go_default_library"],
-    deps = ["@com_github_stretchr_testify//require:go_default_library"],
+    deps = [
+        "@com_github_stretchr_testify//require:go_default_library",
+        "@io_k8s_api//apps/v1:go_default_library",
+        "@io_k8s_apimachinery//pkg/util/strategicpatch:go_default_library",
+        "@io_k8s_sigs_yaml//:go_default_library",
+    ],
 )

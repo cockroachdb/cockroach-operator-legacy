@@ -252,7 +252,8 @@ image, submit the bundles in follow-up PRs to the Red Hat repositories.
    pinning the operator image to a digest. Check package, version, channel, related
    images, CRD, and OpenShift range in each bundle.
    Bundles can only reference CockroachDB images that are certified and published in
-   Red Hat Connect, so check that `crdb-versions.yaml` has the versions you expect.
+   Red Hat Connect. Versions without a `redhatImage` in `crdb-versions.yaml` are left
+   out of the bundles, so check that the versions you expect have one.
 5. Open a pull request titled `operator cockroachdb-certified (<version>)` in
    [certified-operators](https://github.com/redhat-openshift-ecosystem/certified-operators).
    Add only the bundle's `manifests/` and `metadata/` directories, under

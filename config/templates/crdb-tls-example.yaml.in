@@ -19,8 +19,11 @@ kind: CrdbCluster
 metadata:
   name: crdb-tls-example
 spec:
-  {{- /* .LatestStableCrdbVersion: latest stable version of CockroachDB */}}
-  cockroachDBVersion: {{ .LatestStableCrdbVersion }}
+  {{- /*
+      .LatestRedHatCrdbVersion: latest version with a Red Hat image, because the
+      OpenShift bundles include this example
+  */}}
+  cockroachDBVersion: {{ .LatestRedHatCrdbVersion }}
   dataStore:
     pvc:
       spec:
