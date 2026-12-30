@@ -105,6 +105,7 @@ FULLID="${SA}@${PROJ}.iam.gserviceaccount.com"
 
 # Compute Admin
 # DNS Administrator
+# Role Administrator
 # Security Admin
 # Service Account Admin
 # Service Account User
@@ -112,6 +113,7 @@ FULLID="${SA}@${PROJ}.iam.gserviceaccount.com"
 declare -a ROLES=(
 "compute.admin"
 "dns.admin"
+"iam.roleAdmin"
 "iam.securityAdmin"
 "iam.serviceAccountAdmin"
 "iam.serviceAccountUser"

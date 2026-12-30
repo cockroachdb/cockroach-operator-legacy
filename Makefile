@@ -43,7 +43,7 @@ EXTRA_KUBETEST2_PARAMS?=
 OPENSHIFT_KUBECONFIG?=$(HOME)/openshift-$(CLUSTER_NAME)/auth/kubeconfig
 
 # Default for local runs and jobs without a version matrix; CI can override it.
-K3D_IMAGE?=rancher/k3s:v1.23.3-k3s1
+K3D_IMAGE?=rancher/k3s:v1.36.7-k3s1
 
 #
 # Unit Testing Targets
@@ -57,7 +57,7 @@ test/apis:
 
 .PHONY: test/pkg
 test/pkg:
-	bazel test //pkg/... --test_arg=-test.v
+	bazel test //pkg/... //e2e/kubetest2-openshift/... --test_arg=-test.v
 
 # This runs the all of the verify scripts and
 # takes a bit of time.
@@ -69,7 +69,7 @@ test/verify:
 test/lint:
 	bazel run //hack:verify-gofmt
 
-# NODE_VERSION refers the to patch version of Kubernetes (e.g. 1.22.6)
+# NODE_VERSION refers the to patch version of Kubernetes (e.g. 1.36.7)
 .PHONY: test/smoketest
 test/smoketest:
 	@bazel run //hack/smoketest -- -dir $(PWD) -version $(NODE_VERSION) -cluster $(CLUSTER_NAME)
@@ -174,6 +174,7 @@ test/e2e/gke:
 	bazel build //hack/bin/...
 	PATH=${PATH}:$(BINPATH)/hack/bin kubetest2 gke --cluster-name=$(CLUSTER_NAME) \
 		--zone=$(GCP_ZONE) --project=$(GCP_PROJECT) \
+		--machine-type=n2-standard-4 \
 		--version latest --up --down -v 10 --ignore-gcp-ssh-key \
 		--test=exec -- make test/e2e/testrunner-gke
 
@@ -375,7 +376,3 @@ publish-operator:
 .PHONY: release/publish-operator-openshift
 publish-operator-openshift:
 	./build/release/teamcity-publish-openshift.sh
-
-.PHONY: release/publish-openshift-bundle
-release/publish-openshift-bundle:
-	./build/release/teamcity-publish-openshift-bundle.sh

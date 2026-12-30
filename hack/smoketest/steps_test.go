@@ -17,8 +17,10 @@ limitations under the License.
 package main_test
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -27,16 +29,23 @@ import (
 )
 
 type mockExecFn struct {
-	cmd  string
-	args []string
-	env  []string
-	err  error
+	cmd   string
+	args  []string
+	env   []string
+	calls []string
+	err   error
+	// errOn limits err to calls with this first argument.
+	errOn string
 }
 
 func (m *mockExecFn) exec(cmd string, args, env []string) error {
 	m.cmd = cmd
 	m.args = args
 	m.env = env
+	m.calls = append(m.calls, cmd+" "+strings.Join(args, " "))
+	if m.errOn != "" && m.errOn != args[0] {
+		return nil
+	}
 	return m.err
 }
 
@@ -112,11 +121,41 @@ func TestWaitForSecret(t *testing.T) {
 }
 
 func TestWaitForStatefulSetRollout(t *testing.T) {
-	fn := new(mockExecFn)
-	require.NoError(t, WaitForStatefulSetRollout("my-sts").Apply(fn.exec))
+	tests := []struct {
+		name string
+		err  error
+	}{
+		{name: "rollout finishes"},
+		{name: "rollout times out", err: errors.New("timed out waiting for the condition")},
+	}
 
-	require.Equal(t, "kubectl", fn.cmd)
-	require.Equal(t, []string{"rollout", "status", "-w", "sts/my-sts"}, fn.args)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			fn := &mockExecFn{err: tt.err, errOn: "rollout"}
+			require.Equal(t, tt.err, WaitForStatefulSetRollout("my-sts").Apply(fn.exec))
+
+			// A failed rollout isn't retried.
+			require.Equal(t, []string{
+				"kubectl get sts/my-sts",
+				"kubectl rollout status -w sts/my-sts --timeout 10m",
+			}, fn.calls)
+		})
+	}
+}
+
+func TestDumpDiagnostics(t *testing.T) {
+	// One failing command must not hide the output of the others.
+	fn := &mockExecFn{err: errors.New("command failed")}
+	require.NoError(t, DumpDiagnostics("my-cluster", "my-sts", "op-deploy", "op-ns").Apply(fn.exec))
+
+	require.Equal(t, []string{
+		"kubectl --context k3d-my-cluster get nodes,pods,sts,pvc,jobs --all-namespaces -o wide",
+		"kubectl --context k3d-my-cluster describe pods",
+		"kubectl --context k3d-my-cluster get events --sort-by=.lastTimestamp",
+		"kubectl --context k3d-my-cluster logs sts/my-sts --tail=100",
+		"kubectl --context k3d-my-cluster logs sts/my-sts --previous --tail=100",
+		"kubectl --context k3d-my-cluster logs deploy/op-deploy -n op-ns --tail=200",
+	}, fn.calls)
 }
 
 func TestWaitForPodReady(t *testing.T) {

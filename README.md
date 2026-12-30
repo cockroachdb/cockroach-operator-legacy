@@ -25,7 +25,7 @@ OpenShift Nightly: [![OpenShift Nightly](https://teamcity.cockroachdb.com/guestA
 
 ## Prerequisites
 
-- Kubernetes 1.18 or higher
+- Kubernetes 1.25 or higher
 - [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/)
 - A GKE cluster (`n2-standard-4` is the minimum requirement for testing)
 
@@ -218,10 +218,12 @@ image, submit the bundles in follow-up PRs to the Red Hat repositories.
 
 1. Set the intended catalog ranges in `hack/bundle.sh` before the release. It writes
    `com.redhat.openshift.versions` into each generated bundle's `metadata/annotations.yaml`.
-   For v2.18.6, the certified range is 4.12-4.22 and Marketplace is 4.12-4.21, because
-   OpenShift 4.22 removes the Marketplace catalog.
-2. Run the existing CI and target OpenShift tests. The creation/upgrade CI targets
-   Kubernetes 1.35.
+   For v2.18.8, the certified range is 4.12-5.0. Raise the upper limit once a newer
+   OpenShift version is tested, because the operator is listed on every version in the
+   range. Marketplace stays at 4.12-4.21, because OpenShift 4.22 and later have no
+   Marketplace catalog.
+2. Run the existing CI and target OpenShift tests. The k3d end-to-end CI targets
+   Kubernetes 1.36, the version in OpenShift 5.0.
    Smoke tests need the published image. To reuse the OpenShift suites on a dedicated
    test cluster, run:
 
@@ -238,16 +240,33 @@ image, submit the bundles in follow-up PRs to the Red Hat repositories.
    and `build/release/teamcity-publish-openshift.sh`, respectively. In Red Hat Connect, confirm the operator
    image's certification results and publication status, and verify its published
    pullspec is available before generating bundles that reference it.
-4. Run `make release/generate-bundle`. It creates `bundle/cockroachdb-certified` and
-   `bundle/cockroachdb-certified-rhmp`, pinning the operator image to a digest. Check
-   package, version, channel, related images, CRD, and OpenShift range in each bundle.
-5. Publish and check each bundle using `build/release/teamcity-publish-openshift-bundle.sh`
-   in the release environment. The default is the certified
-   bundle; `MARKETPLACE` selects the Marketplace variant. Complete the applicable
-   Red Hat Connect publication requirements and submit the generated bundles to
-   [certified-operators](https://github.com/redhat-openshift-ecosystem/certified-operators)
-   and [redhat-marketplace-operators](https://github.com/redhat-openshift-ecosystem/redhat-marketplace-operators).
-   Use `operators/<package>/<version>/`, with no leading `v` in the directory version.
+4. Log in to the Red Hat registry and generate the bundles. This needs Docker with the
+   buildx plugin, because the script reads the operator image's digest from the registry.
+
+   ```shell
+   docker login registry.connect.redhat.com
+   make release/generate-bundle
+   ```
+
+   It creates `bundle/cockroachdb-certified` and `bundle/cockroachdb-certified-rhmp`,
+   pinning the operator image to a digest. Check package, version, channel, related
+   images, CRD, and OpenShift range in each bundle.
+   Bundles can only reference CockroachDB images that are certified and published in
+   Red Hat Connect, so check that `crdb-versions.yaml` has the versions you expect.
+5. Open a pull request titled `operator cockroachdb-certified (<version>)` in
+   [certified-operators](https://github.com/redhat-openshift-ecosystem/certified-operators).
+   Add only the bundle's `manifests/` and `metadata/` directories, under
+   `operators/cockroachdb-certified/<version>/`, with no leading `v` in the version.
+   Red Hat's pipeline builds, certifies, and publishes the bundle image from the pull
+   request. There is no separate step to push or certify a bundle image.
+
+   - The `check_pruned_graph` and `check_operator_name` warnings are expected.
+   - If the pipeline fails for a reason unrelated to the bundle, retry it by commenting
+     `/pipeline restart operator-hosted-pipeline`, or
+     `/pipeline restart operator-release-pipeline` after the merge.
+   - To also release to the Marketplace catalog for OpenShift 4.21 and earlier, open a
+     similar pull request with the `cockroachdb-certified-rhmp` bundle in
+     [redhat-marketplace-operators](https://github.com/redhat-openshift-ecosystem/redhat-marketplace-operators).
 6. Check the certification results and the post-merge release pipeline. The release
    bot's `Release info` lists the published bundle and updated index tags. Confirm
    the intended catalogs and mirrors contain the release; check the package/version

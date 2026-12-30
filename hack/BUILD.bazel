@@ -129,6 +129,13 @@ sh_binary(
     ],
 )
 
+sh_test(
+    name = "bundle-test",
+    size = "small",
+    srcs = ["bundle_test.sh"],
+    data = ["bundle.sh"],
+)
+
 sh_binary(
     name = "redhat-preflight",
     srcs = ["redhat.sh"],

@@ -98,6 +98,9 @@ func testBinaryPath(path string) string {
 type Env struct {
 	envtest.Environment
 	Scheme *apiruntime.Scheme
+
+	// beforeStop runs before Stop removes the CRDs, which deletes every CrdbCluster.
+	beforeStop []func()
 }
 
 func (env *Env) Start() *ActiveEnv {
@@ -130,6 +133,7 @@ func (env *Env) Start() *ActiveEnv {
 	}
 
 	return &ActiveEnv{
+		env:       env,
 		k8s:       k8s,
 		scheme:    env.Scheme,
 		resources: resources,
@@ -150,6 +154,7 @@ func (k k8s) namespaceableResource(gvr schema.GroupVersionResource) dynamic.Name
 
 type ActiveEnv struct {
 	*k8s
+	env       *Env
 	scheme    *apiruntime.Scheme
 	resources []schema.GroupVersionResource
 }
@@ -201,6 +206,10 @@ func loadResources(k *k8s) ([]schema.GroupVersionResource, error) {
 }
 
 func (env *Env) Stop() {
+	for _, fn := range env.beforeStop {
+		fn()
+	}
+
 	defer func() {
 		if err := env.Environment.Stop(); err != nil {
 			fmt.Println(err)

@@ -31,12 +31,13 @@ spec:
         volumeMode: Filesystem
   resources:
     requests:
-      # This is intentionally low to make it work on local k3d clusters.
+      # This is intentionally low to make it work on local k3d clusters, but
+      # CockroachDB is OOM killed during cluster init with much less memory.
       cpu: 300m
-      memory: 300Mi
+      memory: 1Gi
     limits:
       cpu: 300m
-      memory: 300Mi
+      memory: 1Gi
   tlsEnabled: true
   image:
     name: cockroachdb/cockroach:{{ .LatestStableCrdbVersion }}

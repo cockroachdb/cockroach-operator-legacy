@@ -16,7 +16,7 @@ load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file", "http_archive"
 load("@bazel_gazelle//:deps.bzl", "go_repository")
 
 # This controls the version for all openshift binaries (opm, oc, opernshift-install, etc.)
-OPENSHIFT_VERSION = "4.10.18"
+OPENSHIFT_VERSION = "5.0.6"
 OPENSHIFT_REPO = "https://mirror.openshift.com/pub/openshift-v4/x86_64/clients/ocp/{}".format(OPENSHIFT_VERSION)
 
 # filenames and versions from ${OPENSHIFT_REPO}/sha256sum.txt
@@ -31,33 +31,33 @@ OPENSHIFT_BINS = {
     "oc": {
         "oc_darwin": {
             "url": "{}/openshift-client-mac-{}.tar.gz".format(OPENSHIFT_REPO, OPENSHIFT_VERSION),
-            "sha": "285c307491d8ffd19c065a942515fda78e53f95289d4b4985aa4c92439f7f339",
+            "sha": "29bd821d156bd6b5e118d8b28794a3a6ca4d842bc97ec29a40cf5a15b0cfb06b",
         },
         "oc_linux": {
             "url": "{}/openshift-client-linux-{}.tar.gz".format(OPENSHIFT_REPO, OPENSHIFT_VERSION),
-            "sha": "101bc7e11604b829157b3b314de3760eec857e55f51eeca978825307ff61c190",
+            "sha": "8dbbf30d026c1cb2d927d1c01b28df1d1e331570701158856ca75a7782edd1f1",
         },
     },
     "openshift-install": {
         "openshift_darwin": {
             "url": "{}/openshift-install-mac-{}.tar.gz".format(OPENSHIFT_REPO, OPENSHIFT_VERSION),
-            "sha": "3a36acb92a6759d964a1af62512c747e075a2937a6368203d0598d804db10da2",
+            "sha": "167cefef074e640e193bd91bae2e8d0bb41cef019afd20a71a1e6196117d6d7b",
          },
         "openshift_linux": {
             "url": "{}/openshift-install-linux-{}.tar.gz".format(OPENSHIFT_REPO, OPENSHIFT_VERSION),
-            "sha": "27e6ccb60ce2c7dfe611e1639642277572af78a21c622a7443d5a19006b2e45b",
+            "sha": "9dca38169f7d7b58f6d4571fec5e64f3e17eb187bdf88d49ae0fcfe81f01b2fd",
         },
     },
     "opm": {
         "opm_darwin": {
             "url": "{}/opm-mac-{}.tar.gz".format(OPENSHIFT_REPO, OPENSHIFT_VERSION),
-            "sha": "36d7104b1fd29e77a880b63e3e1aa67639a48cca1fdf537411b40a0c36140dba",
+            "sha": "a2cca7f6646288376831cd9c2844768072e76a66af3e921de635e3b6fe8da9fa",
             "src": "darwin-amd64-opm",
          },
         "opm_linux": {
             "url": "{}/opm-linux-{}.tar.gz".format(OPENSHIFT_REPO, OPENSHIFT_VERSION),
-            "sha": "6d422682fd688cbebc7818247005e2baf87675efef4931d2f0a2e744dc613b88",
-            "src": "opm",
+            "sha": "8d4550a4ef10ddd3e1f6c83d954047a2e8e344d1722ae9ec31654267f3181fcf",
+            "src": "opm-rhel8",
         },
     },
 }
