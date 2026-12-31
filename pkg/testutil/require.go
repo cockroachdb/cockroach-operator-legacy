@@ -470,16 +470,38 @@ func RequirePVCToResize(t *testing.T, ctx context.Context, sb testenv.DiffingSan
 	pvcsToKeep, err := fetchPVCsToKeep(ctx, sb, b)
 	require.Nil(t, err)
 
-	pvcList, err := fetchPVCs(ctx, sb, b)
-	require.Nil(t, err)
-
-	for _, pvc := range pvcList.Items {
-		t.Logf("checking pvc %s", pvc.Name)
-		// Resize PVCs that are still in use
-		if pvcsToKeep[pvc.Name] {
-			require.True(t, pvc.Spec.Resources.Requests.Storage().Equal(quantity))
+	// The operator resizes the PVCs asynchronously, so wait until every PVC
+	// still in use requests the new size.
+	var sizes map[string]string
+	err = wait.PollUntilContextTimeout(ctx, 10*time.Second, 5*time.Minute, true, func(ctx context.Context) (bool, error) {
+		pvcList, err := fetchPVCs(ctx, sb, b)
+		if err != nil {
+			t.Logf("error fetching PVCs: %v", err)
+			return false, nil
 		}
-	}
+
+		sizes = make(map[string]string, len(pvcsToKeep))
+		for name := range pvcsToKeep {
+			sizes[name] = "not found"
+		}
+		resized := 0
+		for _, pvc := range pvcList.Items {
+			if !pvcsToKeep[pvc.Name] {
+				continue
+			}
+			size := pvc.Spec.Resources.Requests.Storage()
+			sizes[pvc.Name] = size.String()
+			if size.Equal(quantity) {
+				resized++
+			}
+		}
+		if resized < len(pvcsToKeep) {
+			t.Logf("waiting for PVCs to request %s: %v", quantity.String(), sizes)
+			return false, nil
+		}
+		return true, nil
+	})
+	require.NoErrorf(t, err, "PVCs were not resized to %s: %v", quantity.String(), sizes)
 }
 
 func fetchPVCsToKeep(ctx context.Context, sb testenv.DiffingSandbox, b ClusterBuilder) (map[string]bool, error) {
@@ -600,6 +622,11 @@ func fetchPVCs(ctx context.Context, sb testenv.DiffingSandbox, b ClusterBuilder)
 		sts, err := fetchStatefulSet(sb, cluster.StatefulSetName())
 		if err != nil {
 			return false, err
+		}
+		// The operator deletes and recreates the StatefulSet when it resizes
+		// the PVCs, so it can be briefly missing.
+		if sts == nil {
+			return false, nil
 		}
 
 		pvcList, err = clientset.CoreV1().PersistentVolumeClaims(cluster.Namespace()).List(ctx, metav1.ListOptions{
