@@ -80,7 +80,11 @@ type TLSSecret struct {
 func (s *TLSSecret) ReadyCA() bool {
 	data := s.secret.Data
 
-	if _, ok := data[caKey]; !ok {
+	if len(data[caKey]) == 0 {
+		return false
+	}
+
+	if len(data[caCrtKey]) == 0 {
 		return false
 	}
 
@@ -151,6 +155,20 @@ func (s *TLSSecret) UpdateCAKey(cakey []byte, log logr.Logger) error {
 
 	_, err := s.Persist(s.secret, func() error {
 		s.secret.Data[caKey] = newCAKey
+		return nil
+	})
+
+	return err
+}
+
+// UpdateCAKeyAndCert updates both the CA private key and CA certificate.
+func (s *TLSSecret) UpdateCAKeyAndCert(cakey, cacrt []byte, log logr.Logger) error {
+	newCAKey := append([]byte{}, cakey...)
+	newCACrt := append([]byte{}, cacrt...)
+
+	_, err := s.Persist(s.secret, func() error {
+		s.secret.Data[caKey] = newCAKey
+		s.secret.Data[caCrtKey] = newCACrt
 		return nil
 	})
 

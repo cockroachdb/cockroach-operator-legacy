@@ -94,3 +94,70 @@ func TestTLSSecretReady(t *testing.T) {
 		})
 	}
 }
+
+func TestTLSSecretReadyCA(t *testing.T) {
+	ctx := context.TODO()
+	scheme := testutil.InitScheme(t)
+	name := "test-ca-secret"
+	namespace := "test-namespace"
+
+	tests := []struct {
+		name     string
+		data     map[string][]byte
+		expected bool
+	}{
+		{
+			name:     "empty secret",
+			data:     map[string][]byte{},
+			expected: false,
+		},
+		{
+			name: "missing ca.crt",
+			data: map[string][]byte{
+				"ca.key": []byte("key-pem"),
+			},
+			expected: false,
+		},
+		{
+			name: "missing ca.key",
+			data: map[string][]byte{
+				"ca.crt": []byte("cert-pem"),
+			},
+			expected: false,
+		},
+		{
+			name: "empty ca.crt bytes",
+			data: map[string][]byte{
+				"ca.key": []byte("key-pem"),
+				"ca.crt": {},
+			},
+			expected: false,
+		},
+		{
+			name: "both ca.key and ca.crt present",
+			data: map[string][]byte{
+				"ca.key": []byte("key-pem"),
+				"ca.crt": []byte("cert-pem"),
+			},
+			expected: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			secret := &corev1.Secret{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:      name,
+					Namespace: namespace,
+				},
+				Data: tt.data,
+			}
+			fakeClient := testutil.NewFakeClient(scheme, secret)
+			r := resource.NewKubeResource(ctx, fakeClient, namespace, kube.DefaultPersister)
+
+			actual, err := resource.LoadTLSSecret(name, r)
+			require.NoError(t, err)
+			assert.Equal(t, tt.expected, actual.ReadyCA())
+		})
+	}
+}

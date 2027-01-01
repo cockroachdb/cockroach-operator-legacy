@@ -18,6 +18,7 @@ package actor
 
 import (
 	"context"
+	"crypto"
 	"crypto/x509"
 	"encoding/pem"
 	"fmt"
@@ -181,10 +182,11 @@ func (rc *generateCert) Act(ctx context.Context, cluster *resource.Cluster, log 
 
 func (rc *generateCert) generateCA(ctx context.Context, log logr.Logger, cluster *resource.Cluster) error {
 	log.V(DEBUGLEVEL).Info("generating CA")
-	// load the secret.  If it exists don't update the cert
-	secret, err := resource.LoadTLSSecret(cluster.CASecretName(),
-		resource.NewKubeResource(ctx, rc.client, cluster.Namespace(), kube.DefaultPersister))
+	kubeRes := resource.NewKubeResource(ctx, rc.client, cluster.Namespace(), kube.DefaultPersister)
+	caCertPath := filepath.Join(rc.CertsDir, "ca.crt")
 
+	// load the secret.  If it exists don't update the cert
+	secret, err := resource.LoadTLSSecret(cluster.CASecretName(), kubeRes)
 	if kube.IgnoreNotFound(err) != nil {
 		return errors.Wrap(err, "failed to get ca key secret")
 	}
@@ -194,8 +196,35 @@ func (rc *generateCert) generateCA(ctx context.Context, log logr.Logger, cluster
 		if err := os.WriteFile(rc.CAKey, secret.CAKey(), 0600); err != nil {
 			return errors.Wrap(err, "failed to write CA key")
 		}
+		if err := os.WriteFile(caCertPath, secret.CA(), 0644); err != nil {
+			return errors.Wrap(err, "failed to write CA cert")
+		}
 		log.V(DEBUGLEVEL).Info("not updating ca key as it exists")
 		return nil
+	}
+
+	// Upgrade compatibility: older operator versions persisted only ca.key in
+	// the CA secret. If an existing node or client TLS secret already holds the
+	// matching ca.crt, backfill it into the CA secret instead of rotating the CA.
+	if len(secret.CAKey()) > 0 {
+		recoveredCA, err := rc.recoverExistingCACert(kubeRes, cluster, secret.CAKey())
+		if err != nil {
+			return err
+		}
+		if len(recoveredCA) > 0 {
+			caSecret := resource.CreateTLSSecret(cluster.CASecretName(), kubeRes)
+			if err := caSecret.UpdateCAKeyAndCert(secret.CAKey(), recoveredCA, log); err != nil {
+				return errors.Wrap(err, "failed to backfill ca cert into ca secret")
+			}
+			if err := os.WriteFile(rc.CAKey, secret.CAKey(), 0600); err != nil {
+				return errors.Wrap(err, "failed to write CA key")
+			}
+			if err := os.WriteFile(caCertPath, recoveredCA, 0644); err != nil {
+				return errors.Wrap(err, "failed to write CA cert")
+			}
+			log.V(DEBUGLEVEL).Info("backfilled existing CA certificate into CA secret")
+			return nil
+		}
 	}
 
 	err = errors.Wrap(
@@ -209,21 +238,75 @@ func (rc *generateCert) generateCA(ctx context.Context, log logr.Logger, cluster
 	if err != nil {
 		return err
 	}
-	// Read the ca key into memory
+	// Read the ca key and cert into memory
 	cakey, err := os.ReadFile(rc.CAKey)
 	if err != nil {
 		return errors.Wrap(err, "unable to read ca.key")
 	}
+	cacrt, err := os.ReadFile(caCertPath)
+	if err != nil {
+		return errors.Wrap(err, "unable to read ca.crt")
+	}
 
 	// create and save the TLS certificates into a secret
-	secret = resource.CreateTLSSecret(cluster.CASecretName(),
-		resource.NewKubeResource(ctx, rc.client, cluster.Namespace(), kube.DefaultPersister))
+	secret = resource.CreateTLSSecret(cluster.CASecretName(), kubeRes)
 
-	if err = secret.UpdateCAKey(cakey, log); err != nil {
+	if err = secret.UpdateCAKeyAndCert(cakey, cacrt, log); err != nil {
 		return errors.Wrap(err, "failed to update ca key secret ")
 	}
 
-	log.V(DEBUGLEVEL).Info("generated and saved ca key")
+	log.V(DEBUGLEVEL).Info("generated and saved ca key and cert")
+	return nil
+}
+
+func (rc *generateCert) recoverExistingCACert(
+	kubeRes resource.Resource, cluster *resource.Cluster, caKeyPEM []byte,
+) ([]byte, error) {
+	for _, secretName := range []string{cluster.NodeTLSSecretName(), cluster.ClientTLSSecretName()} {
+		leaf, err := resource.LoadTLSSecret(secretName, kubeRes)
+		if kube.IgnoreNotFound(err) != nil {
+			return nil, errors.Wrapf(err, "failed to load TLS secret %s", secretName)
+		}
+		if len(leaf.CA()) > 0 && caCertMatchesKey(leaf.CA(), caKeyPEM) {
+			return leaf.CA(), nil
+		}
+	}
+	return nil, nil
+}
+
+func caCertMatchesKey(caCertPEM, caKeyPEM []byte) bool {
+	certBlock, _ := pem.Decode(caCertPEM)
+	if certBlock == nil {
+		return false
+	}
+	cert, err := x509.ParseCertificate(certBlock.Bytes)
+	if err != nil {
+		return false
+	}
+	keyPub := parsePrivateKeyPublic(caKeyPEM)
+	if keyPub == nil {
+		return false
+	}
+	eq, ok := cert.PublicKey.(interface{ Equal(crypto.PublicKey) bool })
+	return ok && eq.Equal(keyPub)
+}
+
+func parsePrivateKeyPublic(keyPEM []byte) crypto.PublicKey {
+	block, _ := pem.Decode(keyPEM)
+	if block == nil {
+		return nil
+	}
+	if k, err := x509.ParsePKCS1PrivateKey(block.Bytes); err == nil {
+		return k.Public()
+	}
+	if k, err := x509.ParsePKCS8PrivateKey(block.Bytes); err == nil {
+		if signer, ok := k.(crypto.Signer); ok {
+			return signer.Public()
+		}
+	}
+	if k, err := x509.ParseECPrivateKey(block.Bytes); err == nil {
+		return k.Public()
+	}
 	return nil
 }
 
